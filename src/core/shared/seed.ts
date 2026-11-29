@@ -158,6 +158,7 @@ export const createInitialDataset = (
     monthNotes: [],
     commonMonths: [],
     settlements: [],
+    adjustments: [],
     goals: [],
     audit: [
       {

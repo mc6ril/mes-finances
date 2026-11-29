@@ -356,8 +356,8 @@ const settlementLines = (dataset: Dataset, month: MonthKey, member: HouseholdMem
       amount: -transaction.amount,
       transactionId: transaction.id,
     })),
-    ...(commonMonthOf(dataset, month).adjustments ?? [])
-      .filter((adjustment) => adjustment.memberId === member.id)
+    ...dataset.adjustments
+      .filter((adjustment) => adjustment.month === month && adjustment.memberId === member.id)
       .map((adjustment) => ({
         kind: 'adjustment' as const,
         label: adjustment.label,

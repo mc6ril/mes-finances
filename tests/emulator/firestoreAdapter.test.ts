@@ -6,7 +6,7 @@ import { FirestoreFinanceRepository } from '@/adapters/firestore/store/Firestore
 import { byteSize } from '@/adapters/firestore/store/sharding';
 import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import { mainWorkspace } from '@/core/espaces/workspaces';
-import type { Dataset } from '@/core/shared/model';
+import { type Dataset, SCHEMA_VERSION } from '@/core/shared/model';
 import { createInitialDataset } from '@/core/shared/seed';
 import { FinanceStore } from '@/core/store/FinanceStore';
 import { aTransaction } from '../core/fixtures';
@@ -199,6 +199,35 @@ describe('dépôt d’un espace', () => {
     );
     await owner.repository.close();
     await partner.repository.close();
+  });
+
+  it('migre en n’écrivant que les éléments convertis : une saisie de l’autre membre reste', async () => {
+    await seedWorkspace(COMMON, OWNER, [OWNER, PARTNER]);
+    const owner = repositoryOf(OWNER, COMMON);
+    await owner.repository.load();
+    await owner.repository.replaceAll({ ...sample(), schemaVersion: SCHEMA_VERSION - 1 });
+    await owner.monitor.flush(5000);
+
+    const partner = repositoryOf(PARTNER, COMMON);
+    await partner.repository.load();
+    await owner.repository.put('transactions', [aTransaction({ id: 'resto', date: '2026-11-06' })]);
+    await owner.monitor.flush(5000);
+    const converted = { ...sample().transactions[0]!, comment: 'converti' };
+    const migrated = await partner.repository.migrate(
+      { transactions: { put: [converted], remove: [] } },
+      sample().settings,
+      SCHEMA_VERSION,
+    );
+    expect(migrated).toEqual({ ok: true, value: undefined });
+    await partner.monitor.flush(5000);
+    await owner.repository.close();
+    await partner.repository.close();
+
+    const loaded = await repositoryOf(OWNER, COMMON).repository.load();
+    const read = loaded.ok ? loaded.value : null;
+    expect(read?.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(sortedIds(read?.transactions)).toEqual(['courses', 'resto', 'salaire']);
+    expect(read?.transactions.find((item) => item.id === 'courses')?.comment).toBe('converti');
   });
 
   it('refuse l’espace commun à un autre compte', async () => {

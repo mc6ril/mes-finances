@@ -451,18 +451,40 @@ describe('migrateDataset v13 → v14', () => {
     } as never);
     expect(migrated.transactions.map((transaction) => transaction.id)).toEqual(['Navigo', 'Essence']);
     expect(migrated.commonMonths).toEqual([
-      {
-        month: '2026-10',
-        envelope: 300000,
-        savingsRates: null,
-        adjustments: [{ id: 'mig14-Ajustement', memberId: 'm1', label: 'Ajustement', amount: -4108 }],
-      },
-      {
-        month: '2026-09',
-        envelope: null,
-        savingsRates: null,
-        adjustments: [{ id: 'mig14-Billetterie', memberId: 'm2', label: 'Billetterie', amount: -15400 }],
-      },
+      { month: '2026-10', envelope: 300000, savingsRates: null },
+      { month: '2026-09', envelope: null, savingsRates: null },
+    ]);
+    expect(migrated.adjustments).toEqual([
+      { id: 'mig14-Ajustement', month: '2026-10', memberId: 'm1', label: 'Ajustement', amount: -4108 },
+      { id: 'mig14-Billetterie', month: '2026-09', memberId: 'm2', label: 'Billetterie', amount: -15400 },
+    ]);
+  });
+
+  it('range chaque ajustement à part, avec son mois, au lieu de le garder dans le mois du commun', () => {
+    const migrated = migrateDataset({
+      ...current,
+      schemaVersion: 17,
+      adjustments: undefined,
+      commonMonths: [
+        {
+          month: '2026-10',
+          envelope: 300000,
+          savingsRates: null,
+          adjustments: [
+            { id: 'a1', memberId: 'm1', label: 'MAIF voiture', amount: -4108 },
+            { id: 'a2', memberId: 'm2', label: 'MAIF voiture', amount: 4108 },
+          ],
+        },
+        { month: '2026-11', envelope: null, savingsRates: null },
+      ],
+    } as never);
+    expect(migrated.commonMonths).toEqual([
+      { month: '2026-10', envelope: 300000, savingsRates: null },
+      { month: '2026-11', envelope: null, savingsRates: null },
+    ]);
+    expect(migrated.adjustments).toEqual([
+      { id: 'a1', month: '2026-10', memberId: 'm1', label: 'MAIF voiture', amount: -4108 },
+      { id: 'a2', month: '2026-10', memberId: 'm2', label: 'MAIF voiture', amount: 4108 },
     ]);
   });
 });

@@ -424,7 +424,7 @@ describe('compte commun', () => {
     });
   });
 
-  it('ajoute un ajustement hors compte au mois du commun, sans créer d’opération', async () => {
+  it('ajoute un ajustement hors compte sans réécrire le mois du commun ni créer d’opération', async () => {
     const dataset: Dataset = {
       ...commun(),
       commonMonths: [{ month: '2026-10', envelope: 300000, savingsRates: null }],
@@ -434,15 +434,8 @@ describe('compte commun', () => {
     expect(calls).toEqual([
       {
         kind: 'upsert',
-        collection: 'commonMonths',
-        items: [
-          {
-            month: '2026-10',
-            envelope: 300000,
-            savingsRates: null,
-            adjustments: [{ id: 'id-1', memberId: 'm1', label: 'Abonnement', amount: -4108 }],
-          },
-        ],
+        collection: 'adjustments',
+        items: [{ id: 'id-1', month: '2026-10', memberId: 'm1', label: 'Abonnement', amount: -4108 }],
         log: {
           action: 'creation',
           entity: 'Ajustement',
@@ -452,27 +445,21 @@ describe('compte commun', () => {
     ]);
   });
 
-  it('supprime un ajustement en gardant les autres', async () => {
+  it('supprime un seul ajustement, sans réécrire les autres', async () => {
     const dataset: Dataset = {
       ...commun(),
-      commonMonths: [
-        {
-          month: '2026-10',
-          envelope: null,
-          savingsRates: null,
-          adjustments: [
-            { id: 'a1', memberId: 'm1', label: 'Abonnement', amount: -4108 },
-            { id: 'a2', memberId: 'm2', label: 'Billetterie', amount: 15400 },
-          ],
-        },
+      adjustments: [
+        { id: 'a1', month: '2026-10', memberId: 'm1', label: 'Abonnement', amount: -4108 },
+        { id: 'a2', month: '2026-10', memberId: 'm2', label: 'Billetterie', amount: 15400 },
       ],
     };
     const { useCases, calls } = setup(dataset);
-    await useCases.removeAdjustment('2026-10', 'a1');
+    await useCases.removeAdjustment('a1');
     expect(calls).toEqual([
       expect.objectContaining({
-        collection: 'commonMonths',
-        items: [expect.objectContaining({ adjustments: [expect.objectContaining({ id: 'a2' })] })],
+        kind: 'remove',
+        collection: 'adjustments',
+        keys: ['a1'],
         log: expect.objectContaining({ action: 'suppression', entity: 'Ajustement' }),
       }),
     ]);

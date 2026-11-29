@@ -55,6 +55,7 @@ const failingPuts = (
     collections.includes(collection) ? fail('storage-full') : repository.put(collection, items),
   remove: (collection, keys) => repository.remove(collection, keys),
   replaceAll: (dataset) => repository.replaceAll(dataset),
+  migrate: (changes, settings, schemaVersion) => repository.migrate(changes, settings, schemaVersion),
   destroy: () => repository.destroy(),
   close: () => repository.close(),
 });

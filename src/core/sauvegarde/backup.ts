@@ -41,6 +41,7 @@ const INTEGER_FIELDS: Partial<Record<CollectionName, string[]>> = {
   savingsMovements: ['amount'],
   valuations: ['value'],
   goals: ['targetAmount', 'initialAmount', 'monthlyContribution'],
+  adjustments: ['amount'],
 };
 
 const ID_FIELD: Partial<Record<CollectionName, string>> = {
@@ -56,6 +57,7 @@ const ADDED_IN: Partial<Record<CollectionName, number>> = {
   monthNotes: 6,
   commonMonths: 7,
   settlements: 7,
+  adjustments: 18,
 };
 
 const invalidCollection = (data: Record<string, unknown>, schemaVersion: number): string | null => {

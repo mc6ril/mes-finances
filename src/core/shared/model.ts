@@ -182,15 +182,14 @@ export type CommonMonth = {
    * du commun ; un membre absent reprend le montant du mois précédent.
    */
   outsideIncomes?: Record<string, Cents>;
-  /** Ajustements du règlement entre un membre et le commun : aucun mouvement sur le compte. */
-  adjustments?: Adjustment[];
 };
 
 /**
  * Dette entre un membre et le commun, réglée hors compte (abonnement perso, part d'un achat…) :
- * compte seulement dans le règlement du mois. Positif = le commun doit au membre.
+ * compte seulement dans le règlement du mois. Positif = le commun doit au membre. Rangé à part du
+ * mois du commun : ajouter ou retirer un ajustement n'écrit que lui, jamais ceux d'un autre appareil.
  */
-export type Adjustment = { id: string; memberId: string; label: string; amount: Cents };
+export type Adjustment = { id: string; month: MonthKey; memberId: string; label: string; amount: Cents };
 
 /** Règlement de fin de mois effectué : positif = versé par le commun au membre. */
 export type Settlement = {
@@ -244,10 +243,11 @@ export type Dataset = {
   monthNotes: MonthNote[];
   commonMonths: CommonMonth[];
   settlements: Settlement[];
+  adjustments: Adjustment[];
   goals: Goal[];
   audit: AuditEntry[];
 };
 
 export type CollectionName = Exclude<keyof Dataset, 'schemaVersion' | 'settings'>;
 
-export const SCHEMA_VERSION = 17;
+export const SCHEMA_VERSION = 18;
