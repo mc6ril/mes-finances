@@ -14,7 +14,14 @@ import { toSyncFailure } from '@/adapters/firestore/firestoreErrors';
 import type { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import { COLLECTION_NAMES, itemKey } from '@/core/shared/collections';
 import { fail, ok, type Result } from '@/core/shared/errors';
-import type { AuditEntry, CollectionName, Dataset, Settings } from '@/core/shared/model';
+import {
+  type AuditEntry,
+  type CollectionName,
+  type Dataset,
+  SCHEMA_VERSION,
+  type Settings,
+} from '@/core/shared/model';
+import type { DatasetChanges } from '@/core/store/datasetChanges';
 import type { CollectionItem, DatasetListener, FinanceRepositoryInterface } from '@/core/store/interface';
 import {
   byteSize,
@@ -207,6 +214,12 @@ export class FirestoreFinanceRepository implements FinanceRepositoryInterface {
     if (data.fromCache && !complete) {
       return null;
     }
+    // Une copie locale à migrer peut manquer ce qu'un autre appareil a écrit depuis : on migre
+    // seulement depuis l'état du serveur.
+    const outdated = (workspace.value.schemaVersion ?? 0) < SCHEMA_VERSION;
+    if (outdated && (workspace.fromCache || data.fromCache)) {
+      return null;
+    }
     return ok(this.#dataset());
   }
 
@@ -321,15 +334,23 @@ export class FirestoreFinanceRepository implements FinanceRepositoryInterface {
     });
   }
 
-  #writeChanges(changes: Map<string, Map<string, unknown>>): void {
-    const batch = writeBatch(this.#db);
+  /** Ajoute au lot l'écriture des seuls éléments modifiés de chaque paquet. */
+  #stage(batch: WriteBatch, changes: Map<string, Map<string, unknown>>): void {
     changes.forEach((values, id) => {
+      if (values.size === 0) {
+        return;
+      }
       const items = Object.fromEntries(
         [...values].map(([key, value]) => [key, value === null ? deleteField() : value]),
       );
       const fields = [...values.keys()].map((key) => new FieldPath('items', key));
       batch.set(this.#shardRef(id), { items }, { mergeFields: fields });
     });
+  }
+
+  #writeChanges(changes: Map<string, Map<string, unknown>>): void {
+    const batch = writeBatch(this.#db);
+    this.#stage(batch, changes);
     this.#applyLocally(changes);
     this.#commit([batch]);
   }
@@ -391,6 +412,42 @@ export class FirestoreFinanceRepository implements FinanceRepositoryInterface {
       batch.update(this.#ref, { settings: plain(settings) });
       if (this.#workspace?.value) {
         this.#workspace.value.settings = settings;
+      }
+      this.#commit([batch]);
+    });
+  }
+
+  async migrate(changes: DatasetChanges, settings: Settings, schemaVersion: number): Promise<Result<void>> {
+    return this.#attempt(() => {
+      const staged = new Map<string, Map<string, unknown>>();
+      for (const [name, { put, remove }] of Object.entries(changes) as [
+        CollectionName,
+        { put: object[]; remove: string[] },
+      ][]) {
+        const entries: [string, unknown][] = [
+          ...put.map((item): [string, unknown] => [itemKey(name, item), plain(item)]),
+          ...remove.map((key): [string, unknown] => [key, null]),
+        ];
+        this.#changes(name, entries).forEach((values, id) => staged.set(id, values));
+      }
+      const batch = writeBatch(this.#db);
+      // Paquet absent (collection apparue avec cette version) : créé, même vide, pour qu'une
+      // copie locale soit reconnue complète à la prochaine ouverture.
+      const missing = COLLECTION_NAMES.flatMap((name) =>
+        Array.from({ length: this.#count(name) }, (_, index) => shardId(name, index)),
+      ).filter((id) => !this.#shards.has(id));
+      missing.forEach((id) => {
+        const values = staged.get(id) ?? new Map<string, unknown>();
+        const items = Object.fromEntries([...values].filter(([, value]) => value !== null));
+        batch.set(this.#shardRef(id), { items });
+        staged.delete(id);
+        this.#shards.set(id, items);
+      });
+      this.#stage(batch, staged);
+      batch.update(this.#ref, { settings: plain(settings), schemaVersion });
+      this.#applyLocally(staged);
+      if (this.#workspace?.value) {
+        this.#workspace.value = { ...this.#workspace.value, settings, schemaVersion };
       }
       this.#commit([batch]);
     });

@@ -47,6 +47,7 @@ const DISCONNECTED_REPOSITORY: FinanceRepositoryInterface = {
   put: () => disconnected<void>(),
   remove: () => disconnected<void>(),
   replaceAll: () => disconnected<void>(),
+  migrate: () => disconnected<void>(),
   destroy: () => disconnected<void>(),
   close: async () => undefined,
 };

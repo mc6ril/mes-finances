@@ -9,6 +9,7 @@ import {
 import { itemKey } from '@/core/shared/collections';
 import { fail, ok, type Result } from '@/core/shared/errors';
 import type { CollectionName, Dataset, Settings } from '@/core/shared/model';
+import type { DatasetChanges } from '@/core/store/datasetChanges';
 import type { CollectionItem, DatasetListener, FinanceRepositoryInterface } from '@/core/store/interface';
 
 /**
@@ -111,6 +112,23 @@ class MemoryRepository implements FinanceRepositoryInterface {
   async replaceAll(dataset: Dataset): Promise<Result<void>> {
     this.#db.write(this.#workspaceId, dataset, this);
     return ok(undefined);
+  }
+
+  async migrate(changes: DatasetChanges, settings: Settings, schemaVersion: number): Promise<Result<void>> {
+    return this.#update((dataset) => {
+      const updated = { ...dataset, settings, schemaVersion } as Record<string, unknown>;
+      for (const [collection, { put, remove }] of Object.entries(changes) as [
+        CollectionName,
+        { put: object[]; remove: string[] },
+      ][]) {
+        const touched = new Set([...remove, ...put.map((item) => itemKey(collection, item))]);
+        const kept = ((dataset[collection] ?? []) as object[]).filter(
+          (item) => !touched.has(itemKey(collection, item)),
+        );
+        updated[collection] = [...kept, ...put];
+      }
+      return updated as Dataset;
+    });
   }
 
   async destroy(): Promise<Result<void>> {

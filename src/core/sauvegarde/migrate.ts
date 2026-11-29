@@ -298,33 +298,26 @@ const toVersion14 = (dataset: Dataset): Dataset => {
   if (moved.length === 0) {
     return dataset;
   }
-  const byMonth = new Map<string, Adjustment[]>();
-  for (const transaction of moved) {
-    const month = transaction.date.slice(0, 7);
-    byMonth.set(month, [
-      ...(byMonth.get(month) ?? []),
-      {
-        id: `mig14-${transaction.id}`,
-        memberId: transaction.imputation!.memberId,
-        label: transaction.label,
-        amount: transaction.amount,
-      },
-    ]);
-  }
+  // Rangés directement à part (forme v18) : l'étape v18 n'a plus rien à déplacer pour eux.
+  const adjustments: Adjustment[] = moved.map((transaction) => ({
+    id: `mig14-${transaction.id}`,
+    month: transaction.date.slice(0, 7),
+    memberId: transaction.imputation!.memberId,
+    label: transaction.label,
+    amount: transaction.amount,
+  }));
   const existing = new Set(dataset.commonMonths.map((entry) => entry.month));
-  const commonMonths = [
-    ...dataset.commonMonths.map((entry) => {
-      const added = byMonth.get(entry.month);
-      return added ? { ...entry, adjustments: [...(entry.adjustments ?? []), ...added] } : entry;
-    }),
-    ...[...byMonth]
-      .filter(([month]) => !existing.has(month))
-      .map(([month, adjustments]) => ({ month, envelope: null, savingsRates: null, adjustments })),
-  ];
+  const newMonths = [...new Set(adjustments.map((adjustment) => adjustment.month))].filter(
+    (month) => !existing.has(month),
+  );
   const removed = new Set(moved.map((transaction) => transaction.id));
   return {
     ...dataset,
-    commonMonths,
+    commonMonths: [
+      ...dataset.commonMonths,
+      ...newMonths.map((month) => ({ month, envelope: null, savingsRates: null })),
+    ],
+    adjustments: [...(dataset.adjustments ?? []), ...adjustments],
     transactions: dataset.transactions.filter((transaction) => !removed.has(transaction.id)),
   };
 };
@@ -347,6 +340,24 @@ const toVersion16 = (dataset: Dataset): Dataset => dataset;
  */
 const toVersion17 = (dataset: Dataset): Dataset => dataset;
 
+type CommonMonthV17 = Dataset['commonMonths'][number] & { adjustments?: Omit<Adjustment, 'month'>[] };
+
+/**
+ * v18 : les ajustements quittent le mois du commun pour leur propre collection. Dans le mois, en
+ * ajouter un réécrivait le mois entier et effaçait celui ajouté au même moment sur un autre appareil.
+ */
+const toVersion18 = (dataset: Dataset): Dataset => {
+  const months = dataset.commonMonths as CommonMonthV17[];
+  const moved = months.flatMap((entry) =>
+    (entry.adjustments ?? []).map((adjustment) => ({ ...adjustment, month: entry.month })),
+  );
+  return {
+    ...dataset,
+    commonMonths: months.map(({ adjustments: _moved, ...entry }) => entry),
+    adjustments: [...(dataset.adjustments ?? []), ...moved],
+  };
+};
+
 const toVersion6 = (dataset: Dataset): Dataset => ({ ...dataset, monthNotes: dataset.monthNotes ?? [] });
 
 const STEPS: { version: number; apply: (dataset: Dataset) => Dataset }[] = [
@@ -365,6 +376,7 @@ const STEPS: { version: number; apply: (dataset: Dataset) => Dataset }[] = [
   { version: 15, apply: toVersion15 },
   { version: 16, apply: toVersion16 },
   { version: 17, apply: toVersion17 },
+  { version: 18, apply: toVersion18 },
 ];
 
 const upToVersion2 = (dataset: LegacyDataset): Dataset => {

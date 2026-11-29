@@ -202,15 +202,9 @@ describe('règlement de fin de mois', () => {
   it('compte un ajustement hors compte dans le règlement, sans toucher au compte ni au budget', () => {
     const base = dataset();
     const withAdjustment = dataset({
-      commonMonths: [
-        {
-          ...october,
-          adjustments: [
-            { id: 'adj-1', memberId: 'm1', label: 'Abonnement', amount: -4108 },
-            { id: 'adj-2', memberId: 'm2', label: 'Part billetterie', amount: 15400 },
-          ],
-        },
-        november,
+      adjustments: [
+        { id: 'adj-1', month: '2026-10', memberId: 'm1', label: 'Abonnement', amount: -4108 },
+        { id: 'adj-2', month: '2026-10', memberId: 'm2', label: 'Part billetterie', amount: 15400 },
       ],
     });
     const after = memberSettlement(withAdjustment, '2026-10', 'm1');

@@ -37,7 +37,7 @@ export const useMemberSettlement = (member: HouseholdMember, month: MonthKey) =>
   };
 
   const removeAdjustment = (adjustmentId: string) =>
-    void report(finance.removeAdjustment(month, adjustmentId), 'Ajustement supprimé');
+    void report(finance.removeAdjustment(adjustmentId), 'Ajustement supprimé');
 
   return {
     name: memberLabel(dataset, member.id),

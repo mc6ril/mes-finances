@@ -195,14 +195,8 @@ describe('règlements faits', () => {
 describe('virements de fin de mois en attente', () => {
   it('liste les membres qui ont encore un montant à régler', () => {
     const dataset = commonDataset({
-      commonMonths: [
-        {
-          month: '2026-10',
-          envelope: 0,
-          savingsRates: null,
-          adjustments: [{ id: 'adj', memberId: 'm2', label: 'Abonnement', amount: -1500 }],
-        },
-      ],
+      commonMonths: [{ month: '2026-10', envelope: 0, savingsRates: null }],
+      adjustments: [{ id: 'adj', month: '2026-10', memberId: 'm2', label: 'Abonnement', amount: -1500 }],
     });
     expect(pendingSettlements(dataset, '2026-10')).toEqual([{ memberId: 'm2', amount: -1500 }]);
   });

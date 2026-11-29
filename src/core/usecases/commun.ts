@@ -69,43 +69,39 @@ export const createCommonUseCases = ({ gateway, newId, now }: FinanceDeps) => {
       summary: monthLabel(settlement.month),
     });
 
-  /** Ajoute au règlement du mois une dette entre un membre et le commun, réglée hors compte. */
-  const addAdjustment = async (month: MonthKey, draft: Omit<Adjustment, 'id'>): Promise<Result<void>> => {
+  /**
+   * Ajoute au règlement du mois une dette entre un membre et le commun, réglée hors compte. Seul
+   * l'ajustement est écrit : un ajout simultané sur un autre appareil n'est pas écrasé.
+   */
+  const addAdjustment = async (
+    month: MonthKey,
+    draft: Omit<Adjustment, 'id' | 'month'>,
+  ): Promise<Result<void>> => {
     const loaded = loadedDataset(gateway);
     if (!loaded.ok) {
       return loaded;
     }
-    const entry = commonMonthOf(loaded.value, month);
-    return gateway.upsert(
-      'commonMonths',
-      [{ ...entry, adjustments: [...(entry.adjustments ?? []), { ...draft, id: newId() }] }],
-      {
-        action: 'creation',
-        entity: 'Ajustement',
-        summary: `${memberLabel(loaded.value, draft.memberId)} · ${monthLabel(month)} : ${draft.label} (${formatEuros(draft.amount)})`,
-      },
-    );
+    return gateway.upsert('adjustments', [{ id: newId(), month, ...draft }], {
+      action: 'creation',
+      entity: 'Ajustement',
+      summary: `${memberLabel(loaded.value, draft.memberId)} · ${monthLabel(month)} : ${draft.label} (${formatEuros(draft.amount)})`,
+    });
   };
 
-  const removeAdjustment = async (month: MonthKey, adjustmentId: string): Promise<Result<void>> => {
+  const removeAdjustment = async (adjustmentId: string): Promise<Result<void>> => {
     const loaded = loadedDataset(gateway);
     if (!loaded.ok) {
       return loaded;
     }
-    const entry = commonMonthOf(loaded.value, month);
-    const removed = entry.adjustments?.find((adjustment) => adjustment.id === adjustmentId);
+    const removed = loaded.value.adjustments.find((adjustment) => adjustment.id === adjustmentId);
     if (!removed) {
       return ok(undefined);
     }
-    return gateway.upsert(
-      'commonMonths',
-      [{ ...entry, adjustments: entry.adjustments!.filter((adjustment) => adjustment.id !== adjustmentId) }],
-      {
-        action: 'suppression',
-        entity: 'Ajustement',
-        summary: `${memberLabel(loaded.value, removed.memberId)} · ${monthLabel(month)} : ${removed.label}`,
-      },
-    );
+    return gateway.remove('adjustments', [adjustmentId], {
+      action: 'suppression',
+      entity: 'Ajustement',
+      summary: `${memberLabel(loaded.value, removed.memberId)} · ${monthLabel(removed.month)} : ${removed.label}`,
+    });
   };
 
   /**

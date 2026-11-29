@@ -1,5 +1,6 @@
 import type { Result } from '../shared/errors';
 import type { AuditAction, CollectionName, Dataset, Settings } from '../shared/model';
+import type { DatasetChanges } from './datasetChanges';
 
 export type CollectionItem<C extends CollectionName> = Dataset[C][number];
 
@@ -14,6 +15,11 @@ export interface FinanceRepositoryInterface {
   put<C extends CollectionName>(collection: C, items: CollectionItem<C>[]): Promise<Result<void>>;
   remove(collection: CollectionName, keys: string[]): Promise<Result<void>>;
   replaceAll(dataset: Dataset): Promise<Result<void>>;
+  /**
+   * Passe l'espace à une nouvelle version du schéma en n'écrivant que les éléments convertis, en un
+   * seul lot avec les réglages et la version : ce qu'un autre appareil a écrit reste en place.
+   */
+  migrate(changes: DatasetChanges, settings: Settings, schemaVersion: number): Promise<Result<void>>;
   destroy(): Promise<Result<void>>;
   close(): Promise<void>;
 }

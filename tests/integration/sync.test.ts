@@ -100,6 +100,41 @@ describe('synchronisation entre appareils', () => {
     expect(store.getSnapshot().status).toBe('ready');
     expect(db.read(TEST_MAIN.id)?.schemaVersion).toBe(SCHEMA_VERSION);
   });
+
+  it('migre sans effacer ce qu’un autre appareil a écrit après la copie chargée', async () => {
+    const db = new MemoryDatabase();
+    const old = {
+      ...createInitialDataset('2026-11-01', () => 'seed', 'commun'),
+      schemaVersion: SCHEMA_VERSION - 1,
+    };
+    db.write(commun.id, old, null);
+    // Copie chargée par cet appareil, puis l'autre membre saisit une opération.
+    const stale = db.read(commun.id)!;
+    db.remoteWrite(commun.id, (dataset) => ({
+      ...dataset,
+      transactions: [aTransaction({ id: 'courses', date: '2026-11-03', amount: -4200 })],
+    }));
+    const repository = (workspaceId: string) =>
+      new Proxy(db.repository(workspaceId), {
+        get: (target, property) => {
+          if (property === 'load') {
+            return async () => ({ ok: true as const, value: stale });
+          }
+          const value = Reflect.get(target, property);
+          return typeof value === 'function' ? value.bind(target) : value;
+        },
+      });
+    const registry = new MemoryWorkspaceRegistry({ workspaces: [TEST_MAIN, commun], activeId: commun.id });
+    const store = new FinanceStore(
+      repository,
+      registry,
+      () => 'id',
+      () => new Date('2026-11-14T10:00:00.000Z'),
+    );
+    await store.start();
+    expect(db.read(commun.id)?.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(db.read(commun.id)?.transactions.map((item) => item.id)).toEqual(['courses']);
+  });
 });
 
 describe('liste des espaces partagée', () => {

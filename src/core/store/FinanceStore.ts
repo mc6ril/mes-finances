@@ -19,6 +19,7 @@ import { type AppError, fail, ok, type Result } from '@/core/shared/errors';
 import type { AuditEntry, CollectionName, Dataset, Settings, WorkspaceKind } from '@/core/shared/model';
 import { SCHEMA_VERSION } from '@/core/shared/model';
 import { createInitialDataset } from '@/core/shared/seed';
+import { datasetChanges } from '@/core/store/datasetChanges';
 import type {
   AuditLog,
   CollectionItem,
@@ -87,6 +88,7 @@ const UNLOADED_REPOSITORY: FinanceRepositoryInterface = {
   put: () => notLoaded<void>(),
   remove: () => notLoaded<void>(),
   replaceAll: () => notLoaded<void>(),
+  migrate: () => notLoaded<void>(),
   destroy: () => notLoaded<void>(),
   close: async () => undefined,
 };
@@ -351,7 +353,13 @@ export class FinanceStore implements FinanceStoreInterface, FinanceGatewayInterf
       return true;
     }
     const migrated = migrateDataset(dataset);
-    const saved = await this.#repository.replaceAll(migrated);
+    // Jamais `replaceAll` : il réécrirait l'espace depuis cette copie et effacerait ce qu'un
+    // autre appareil a enregistré depuis.
+    const saved = await this.#repository.migrate(
+      datasetChanges(dataset, migrated),
+      migrated.settings,
+      migrated.schemaVersion,
+    );
     if (!saved.ok) {
       this.#set({ status: 'error', error: saved.error });
       return false;
