@@ -24,10 +24,13 @@ export const RowAmount = ({ row, accountId }: RowAmountProps) =>
     <Amount cents={signedEffectOn(accountId, row)} colored />
   );
 
-/** Date de l'opération, suivie du jour du débit pour une carte à débit différé. */
-export const RowDate = ({ row }: { row: Transaction }) => (
-  <span className="tabular-nums" title={row.debitDate ? 'Le solde bouge à la date de débit' : undefined}>
-    {formatDateFr(row.date)}
-    {row.debitDate && <span className="text-ink-subtle"> · débit {formatDateFr(row.debitDate)}</span>}
-  </span>
-);
+/** Date de l'opération, suivie du jour du débit tant qu'il n'est pas vérifié sur le relevé (carte à débit différé). */
+export const RowDate = ({ row }: { row: Transaction }) => {
+  const pendingDebit = row.debitDate && !isVerified(row) ? row.debitDate : null;
+  return (
+    <span className="tabular-nums" title={pendingDebit ? 'Le solde bouge à la date de débit' : undefined}>
+      {formatDateFr(row.date)}
+      {pendingDebit && <span className="text-ink-subtle"> · débit {formatDateFr(pendingDebit)}</span>}
+    </span>
+  );
+};
