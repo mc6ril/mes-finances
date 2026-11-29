@@ -9,6 +9,8 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 - Firebase seulement dans `adapters/`, derrière les ports du core (`<domaine>/interface.ts`). Même raison.
 - Le core ne capture aucune erreur ; les adapters traduisent les erreurs techniques en `PortFailure` typées ; l'UI choisit le message. Chaque couche ne gère que ce qu'elle comprend.
 - `ui/pages/` assemble seulement ; les blocs reliés aux données sont des organismes. Pages courtes et lisibles.
+- Trois couches : règles métier dans `core/`, état d'écran en fonctions pures dans `hooks/<domaine>/`, texte affiché dans `ui/labels/<domaine>/`. Le choix des mots relève de l'interface ; chaque couche se teste seule.
+- Fonctions de texte nommées d'après ce qu'elles renvoient (`…Label`, `…Message`), pas « mapper ». « Mapper » désigne une conversion de données.
 
 ## Calculs
 
@@ -19,6 +21,8 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 - Solde actuel : opérations vérifiées seulement. Il doit correspondre au relevé.
 - Patrimoine : versements, intérêts, frais et plus-values séparés ; une valorisation n'est jamais un revenu. Savoir ce qui vient de soi et ce qui vient du marché.
 - Catégories à budget annuel (voyages, cadeaux) hors du budget mensuel, provisionnées au douzième. Éviter les faux dépassements.
+- Enveloppe du commun proposée arrondie aux 50 € les plus proches. Arrondir toujours vers le haut gonflait la part de chacun jusqu'à 50 €.
+- Report du mois du commun au centime ; seules l'enveloppe et l'épargne qui en découle restent arrondies. Arrondir le report faisait dériver le solde du commun.
 
 ## Données
 
@@ -26,6 +30,7 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 - Un appareil resté sur une ancienne version refuse d'ouvrir un espace écrit par une version plus récente. Pas d'écrasement.
 - Récurrences retirées (v0.11). Elles créaient des doublons avec l'import CSV. À rouvrir après le rapprochement (piste F1).
 - Sauvegarde complète chiffrée par mot de passe, dans le navigateur. Le fichier sort de l'app ; mot de passe perdu = fichier perdu.
+- Compte obligatoire ; la saisie continue seulement pendant une coupure, « hors ligne » n'est pas un principe. La première connexion exige Internet.
 
 ## Sécurité
 
@@ -51,3 +56,4 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 - Branches parties de `main-dev`, PR vers `main-dev`. `main` n'avance que par le workflow Release, qui déploie.
 - Compte GitHub `mc6ril` uniquement. Projet personnel.
 - Code, commits, PR et docs en français.
+- README = le projet ; le reste dans `docs/decisions.md` et `docs/exploitation.md` ; règles IA dans `CLAUDE.md`. Le README expliquait le code et vieillissait mal.
