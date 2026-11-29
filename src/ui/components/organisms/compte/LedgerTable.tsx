@@ -4,13 +4,12 @@ import { memberLabel } from '@/core/commun/household';
 import { statusLabel, TYPE_LABELS } from '@/core/comptes/csvImport';
 import { imputationHint, transferHint } from '@/core/comptes/hints';
 import type { SortKey, SortState } from '@/core/comptes/sort';
-import { formatDateFr } from '@/core/shared/format';
 import type { Dataset, Transaction } from '@/core/shared/model';
 import Badge from '@/ui/components/atoms/Badge';
 import Button from '@/ui/components/atoms/Button';
 import { Checkbox } from '@/ui/components/atoms/form/Checkbox';
 import Text from '@/ui/components/atoms/Text';
-import { RowAmount, statusTone } from './LedgerCells';
+import { RowAmount, RowDate, statusTone } from './LedgerCells';
 
 type SortHeaderProps = {
   label: string;
@@ -70,7 +69,9 @@ const LedgerRow = memo(
       <td>
         <Checkbox checked={selected} label={`Sélectionner ${row.label}`} onChange={() => onToggle(row.id)} />
       </td>
-      <td className="whitespace-nowrap tabular-nums">{formatDateFr(row.date)}</td>
+      <td className="whitespace-nowrap">
+        <RowDate row={row} />
+      </td>
       <td className="max-w-[260px]">
         <Text className="truncate font-medium" title={row.label}>
           {row.label}

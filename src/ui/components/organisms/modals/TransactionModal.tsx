@@ -275,6 +275,13 @@ const TransactionModal = ({
             ]}
           />
         </Field>
+        <Field
+          label="Date de débit (facultatif)"
+          hint="Carte à débit différé : le solde bouge ce jour-là, le budget garde la date de l’opération."
+          error={fieldError('debitDate')}
+        >
+          <Input type="date" value={form.debitDate} onChange={(debitDate) => update({ debitDate })} />
+        </Field>
         <Field label="Commentaire (facultatif)" className="sm:col-span-2">
           <Textarea value={form.comment} onChange={(comment) => update({ comment })} />
         </Field>

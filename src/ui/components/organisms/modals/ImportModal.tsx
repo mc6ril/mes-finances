@@ -9,6 +9,7 @@ import Amount from '@/ui/components/atoms/Amount';
 import Badge from '@/ui/components/atoms/Badge';
 import Button from '@/ui/components/atoms/Button';
 import { Checkbox } from '@/ui/components/atoms/form/Checkbox';
+import { Input } from '@/ui/components/atoms/form/Input';
 import { Select } from '@/ui/components/atoms/form/Select';
 import Text from '@/ui/components/atoms/Text';
 import { Field } from '@/ui/components/molecules/form/Field';
@@ -40,6 +41,7 @@ const ImportModal = ({ accountId, onClose }: ImportModalProps) => {
     mapColumn,
     back,
     updateRow,
+    setDebitDate,
   } = useCsvImport(accountId, onClose);
   const { step, error, fileName, rows, hasHeader, mapping, review, lineErrors } = state;
   const columnOptions = [
@@ -172,6 +174,13 @@ const ImportModal = ({ accountId, onClose }: ImportModalProps) => {
             d’import (Paramètres → Catégories et règles) s’applique : elle fixe alors le type, la catégorie et
             la personne.
           </Text>
+          <Field
+            label="Date de débit (facultatif)"
+            hint="Relevé de carte à débit différé : le solde bouge ce jour-là, le budget garde la date d’achat."
+            className="sm:max-w-xs"
+          >
+            <Input type="date" value={state.debitDate} onChange={setDebitDate} />
+          </Field>
           <div className="max-h-[50vh] overflow-auto rounded-xl border border-line">
             <table className="table-base min-w-[720px]">
               <thead>

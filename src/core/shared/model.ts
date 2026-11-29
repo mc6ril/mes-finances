@@ -61,6 +61,8 @@ export type Transaction = {
   verified?: boolean;
   /** Venue de l'import d'un relevé CSV (règles apprises). */
   imported?: boolean;
+  /** Carte à débit différé : jour où l'argent quitte le compte. Les soldes la suivent, le budget garde `date`. */
+  debitDate?: IsoDate;
   createdAt: string;
   updatedAt: string;
 };
@@ -248,4 +250,4 @@ export type Dataset = {
 
 export type CollectionName = Exclude<keyof Dataset, 'schemaVersion' | 'settings'>;
 
-export const SCHEMA_VERSION = 16;
+export const SCHEMA_VERSION = 17;

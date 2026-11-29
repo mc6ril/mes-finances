@@ -17,6 +17,8 @@ export type CsvImportState = {
   mapping: ColumnMapping;
   review: ImportReviewRow[];
   lineErrors: ImportError[];
+  /** Relevé de carte à débit différé : jour du débit, '' sinon. */
+  debitDate: string;
 };
 
 export type CsvImportAction =
@@ -27,6 +29,7 @@ export type CsvImportAction =
   | { type: 'mapColumn'; field: keyof ColumnMapping; column: number | null }
   | { type: 'reviewed'; review: ImportReviewRow[]; lineErrors: ImportError[] }
   | { type: 'back' }
+  | { type: 'setDebitDate'; debitDate: string }
   | { type: 'updateRow'; index: number; patch: Partial<ImportReviewRow> };
 
 const NO_MAPPING: ColumnMapping = {
@@ -47,6 +50,7 @@ export const initialCsvImportState = (): CsvImportState => ({
   mapping: NO_MAPPING,
   review: [],
   lineErrors: [],
+  debitDate: '',
 });
 
 export const csvImportReducer = (state: CsvImportState, action: CsvImportAction): CsvImportState => {
@@ -71,6 +75,8 @@ export const csvImportReducer = (state: CsvImportState, action: CsvImportAction)
       return { ...state, review: action.review, lineErrors: action.lineErrors, step: 'review' };
     case 'back':
       return { ...state, step: 'mapping' };
+    case 'setDebitDate':
+      return { ...state, debitDate: action.debitDate };
     case 'updateRow':
       return {
         ...state,

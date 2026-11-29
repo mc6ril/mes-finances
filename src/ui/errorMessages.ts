@@ -53,6 +53,7 @@ const MESSAGES: Record<AppErrorCode, (error: AppError) => string> = {
     'Renseigne un nom, un versement mensuel, un horizon, un départ, au moins un compte lié et des montants valides.',
   'data-not-loaded': () => 'Les données ne sont pas encore chargées. Réessaie dans un instant.',
   'transaction-date-invalid': () => 'Date invalide',
+  'transaction-debit-date-invalid': () => 'Date de débit invalide ou antérieure à l’opération',
   'transaction-label-empty': () => 'Le libellé est obligatoire',
   'transaction-amount-invalid': () => 'Montant invalide (ex. 45,90)',
   'transaction-counterpart-invalid': () => 'Choisis deux comptes différents, dont au moins un de l’appli',

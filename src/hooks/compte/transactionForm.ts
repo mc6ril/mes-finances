@@ -20,6 +20,7 @@ export const formFromTransaction = (transaction: Transaction): TransactionFormSt
   imputation: transaction.imputation
     ? `${transaction.imputation.kind}:${transaction.imputation.memberId}`
     : '',
+  debitDate: transaction.debitDate ?? '',
 });
 
 export const emptyForm = (date: string, accountId: string): TransactionFormState => ({
@@ -36,6 +37,7 @@ export const emptyForm = (date: string, accountId: string): TransactionFormState
   verified: false,
   comment: '',
   imputation: '',
+  debitDate: '',
 });
 
 export const initialForm = (

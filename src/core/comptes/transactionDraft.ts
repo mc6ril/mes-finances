@@ -31,6 +31,8 @@ export type TransactionForm = {
   comment: string;
   /** Espace commun : '' (commun), 'charge:<membre>', 'avance:<membre>' ou 'revenu:<membre>'. */
   imputation: string;
+  /** Carte à débit différé : jour du débit, '' si débitée le jour même. */
+  debitDate: string;
 };
 
 /** Opération prête à enregistrer, sans identifiant ni horodatage. */
@@ -148,7 +150,7 @@ export const signFor = (form: Pick<TransactionForm, 'type' | 'isRefund'>): 1 | -
   return -1;
 };
 
-export type TransactionFormField = 'date' | 'label' | 'amount' | 'counterpartAccountId';
+export type TransactionFormField = 'date' | 'label' | 'amount' | 'counterpartAccountId' | 'debitDate';
 
 export type TransactionFormErrors = Partial<Record<TransactionFormField, AppErrorCode>>;
 
@@ -164,8 +166,13 @@ export const draftFromForm = (form: TransactionForm, context: DraftContext): Dra
   const date = parseFlexibleDate(form.date);
   const amount = parseEuros(form.amount);
   const internalMove = isInternalMoveType(form.type);
+  const debitDate = form.debitDate.trim() === '' ? null : parseFlexibleDate(form.debitDate);
   if (!date) {
     errors.date = 'transaction-date-invalid';
+  }
+  // Débitée avant d'être payée n'a pas de sens.
+  if (form.debitDate.trim() !== '' && (!debitDate || (date && debitDate < date))) {
+    errors.debitDate = 'transaction-debit-date-invalid';
   }
   if (form.label.trim() === '') {
     errors.label = 'transaction-label-empty';
@@ -201,6 +208,7 @@ export const draftFromForm = (form: TransactionForm, context: DraftContext): Dra
       ...(form.status === 'realise' && form.verified ? { verified: true } : {}),
       comment: form.comment.trim(),
       ...(imputation ? { imputation } : {}),
+      ...(debitDate && debitDate !== date ? { debitDate } : {}),
     },
   };
 };

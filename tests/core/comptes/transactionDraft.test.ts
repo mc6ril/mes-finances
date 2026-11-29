@@ -44,6 +44,7 @@ const form = (overrides: Partial<TransactionForm> = {}): TransactionForm => ({
   verified: false,
   comment: ' midi ',
   imputation: '',
+  debitDate: '',
   ...overrides,
 });
 
@@ -197,6 +198,18 @@ describe('brouillon d’une opération', () => {
     };
     expect(verifiedOf({})).toBe(true);
     expect(verifiedOf({ status: 'prevu' })).toBeUndefined();
+  });
+
+  it('garde une date de débit facultative, jamais avant la date de l’opération', () => {
+    const debitOf = (debitDate: string) => {
+      const draft = draftFromForm(form({ debitDate }), context);
+      return draft.ok ? (draft.value.debitDate ?? 'aucune') : draft.errors.debitDate;
+    };
+    expect(debitOf('')).toBe('aucune');
+    expect(debitOf('30/03/2026')).toBe('2026-03-30');
+    expect(debitOf('10/03/2026')).toBe('aucune');
+    expect(debitOf('n’importe quoi')).toBe('transaction-debit-date-invalid');
+    expect(debitOf('01/03/2026')).toBe('transaction-debit-date-invalid');
   });
 
   it('range un virement dans la catégorie d’épargne du compte crédité', () => {

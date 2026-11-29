@@ -1,4 +1,5 @@
 import { isOutsideAccount, isVerified, signedEffectOn } from '@/core/comptes/balances';
+import { formatDateFr } from '@/core/shared/format';
 import type { Transaction } from '@/core/shared/model';
 import Amount from '@/ui/components/atoms/Amount';
 import type { BadgeTone } from '@/ui/components/atoms/Badge';
@@ -22,3 +23,11 @@ export const RowAmount = ({ row, accountId }: RowAmountProps) =>
   ) : (
     <Amount cents={signedEffectOn(accountId, row)} colored />
   );
+
+/** Date de l'opération, suivie du jour du débit pour une carte à débit différé. */
+export const RowDate = ({ row }: { row: Transaction }) => (
+  <span className="tabular-nums" title={row.debitDate ? 'Le solde bouge à la date de débit' : undefined}>
+    {formatDateFr(row.date)}
+    {row.debitDate && <span className="text-ink-subtle"> · débit {formatDateFr(row.debitDate)}</span>}
+  </span>
+);

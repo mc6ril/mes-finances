@@ -4,11 +4,10 @@ import { memberLabel } from '@/core/commun/household';
 import { isVerified } from '@/core/comptes/balances';
 import { statusLabel } from '@/core/comptes/csvImport';
 import { imputationHint, transferHint } from '@/core/comptes/hints';
-import { formatDateFr } from '@/core/shared/format';
 import type { Dataset, Transaction } from '@/core/shared/model';
 import Badge from '@/ui/components/atoms/Badge';
 import { Checkbox } from '@/ui/components/atoms/form/Checkbox';
-import { RowAmount, statusTone } from './LedgerCells';
+import { RowAmount, RowDate, statusTone } from './LedgerCells';
 
 type LedgerItemProps = {
   row: Transaction;
@@ -44,7 +43,7 @@ const LedgerItem = memo(
           </span>
         </span>
         <span className="flex items-center gap-1.5 text-xs text-ink-subtle">
-          <span className="tabular-nums">{formatDateFr(row.date)}</span>
+          <RowDate row={row} />
           <span aria-hidden>·</span>
           <span className="truncate">{categoryName ?? 'Sans catégorie'}</span>
           {row.status === 'prevu' && (

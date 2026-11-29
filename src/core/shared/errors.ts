@@ -35,6 +35,7 @@ export const APP_ERROR_CODES = [
   'goal-investing-incomplete',
   'data-not-loaded',
   'transaction-date-invalid',
+  'transaction-debit-date-invalid',
   'transaction-label-empty',
   'transaction-amount-invalid',
   'transaction-counterpart-invalid',

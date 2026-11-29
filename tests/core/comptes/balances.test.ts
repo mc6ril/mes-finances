@@ -160,3 +160,31 @@ describe('virement ou investissement', () => {
     expect(isInternalMoveType('revenu')).toBe(false);
   });
 });
+
+describe('date de débit (carte à débit différé)', () => {
+  // Achat du 25 mars, débité le 30 avril : dépense de mars, sortie d'argent en avril.
+  const card = aTransaction({ date: '2026-03-25', debitDate: '2026-04-30', amount: -5000 });
+
+  it('le solde ne bouge qu’à la date de débit', () => {
+    expect(accountBalanceAt(courant, [card], '2026-03-31')).toBe(100000);
+    expect(accountBalanceAt(courant, [card], '2026-04-30')).toBe(95000);
+  });
+
+  it('le mois d’achat garde son solde ; le mois du débit compte la sortie en « à venir » tant qu’elle n’est pas vérifiée', () => {
+    expect(livePosition(courant, [card], '2026-03-01', '2026-03-31').projected).toBe(100000);
+    const april = livePosition(courant, [card], '2026-04-01', '2026-04-30');
+    expect(april).toMatchObject({ opening: 100000, current: 100000, upcoming: -5000, projected: 95000 });
+  });
+
+  it('les flux et la courbe suivent aussi la date de débit', () => {
+    expect(cashflowSummary(courant, [card], '2026-03-01', '2026-03-31').outflows).toBe(0);
+    expect(cashflowSummary(courant, [card], '2026-04-01', '2026-04-30').outflows).toBe(5000);
+    const series = balanceSeries(courant, [card], '2026-04-29', '2026-04-30');
+    expect(series.map((point) => point.balance)).toEqual([100000, 95000]);
+  });
+
+  it('sans date de débit, la date de l’opération fait foi', () => {
+    const cash = aTransaction({ date: '2026-03-25', amount: -5000 });
+    expect(accountBalanceAt(courant, [cash], '2026-03-31')).toBe(95000);
+  });
+});
