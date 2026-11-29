@@ -1,5 +1,6 @@
 import { createBackup, readBackup } from '@/core/sauvegarde/backup';
 import { createInitialDataset } from '@/core/shared/seed';
+import { aTransaction } from '../fixtures';
 
 const ids = (() => {
   let n = 0;
@@ -38,6 +39,23 @@ describe('sauvegarde', () => {
   it('refuse une sauvegarde aux collections corrompues', () => {
     const backup = createBackup(dataset, '2026-11-05T10:00:00.000Z');
     expect(readBackup({ ...backup, data: { ...backup.data, transactions: 'oops' } })).toMatchObject({
+      ok: false,
+      error: { code: 'backup-corrupted', detail: 'transactions' },
+    });
+  });
+
+  it('relit une date de débit et refuse une date de débit qui n’est pas un texte', () => {
+    const backup = createBackup(dataset, '2026-11-05T10:00:00.000Z');
+    const withDebit = (debitDate: unknown) => ({
+      ...backup,
+      data: {
+        ...backup.data,
+        transactions: [{ ...aTransaction(), debitDate }],
+      },
+    });
+    const read = readBackup(withDebit('2026-11-30'));
+    expect(read.ok && read.value.dataset.transactions[0]?.debitDate).toBe('2026-11-30');
+    expect(readBackup(withDebit(30))).toMatchObject({
       ok: false,
       error: { code: 'backup-corrupted', detail: 'transactions' },
     });

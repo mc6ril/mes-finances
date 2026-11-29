@@ -56,13 +56,13 @@ export const useCsvImport = (accountId: string, onDone: () => void) => {
 
   const confirm = useCallback(async () => {
     const imported = await report(
-      finance.importTransactions(importDraftsFrom(state.review, state.fileName)),
+      finance.importTransactions(importDraftsFrom(state.review, state.fileName, state.debitDate || null)),
       (count) => `${count} opération${count > 1 ? 's importées' : ' importée'}`,
     );
     if (imported) {
       onDone();
     }
-  }, [report, finance, state.review, state.fileName, onDone]);
+  }, [report, finance, state.review, state.fileName, state.debitDate, onDone]);
 
   return {
     state,
@@ -76,6 +76,7 @@ export const useCsvImport = (accountId: string, onDone: () => void) => {
     mapColumn: (field: keyof ColumnMapping, column: number | null) =>
       dispatch({ type: 'mapColumn', field, column }),
     back: () => dispatch({ type: 'back' }),
+    setDebitDate: (debitDate: string) => dispatch({ type: 'setDebitDate', debitDate }),
     updateRow: (index: number, patch: Partial<ImportReviewRow>) =>
       dispatch({ type: 'updateRow', index, patch }),
   };

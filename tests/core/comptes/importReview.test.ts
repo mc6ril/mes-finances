@@ -209,6 +209,21 @@ describe('opérations à enregistrer', () => {
     expect(drafts[1]?.categoryId).toBeNull();
   });
 
+  it('applique la date de débit du relevé carte aux lignes payées avant, pas aux autres', () => {
+    const [before, sameDay, after] = importDraftsFrom(
+      [
+        reviewed(),
+        reviewed({ draft: { ...reviewed().draft, date: '2026-11-30' } }),
+        reviewed({ draft: { ...reviewed().draft, date: '2026-12-02' } }),
+      ],
+      'carte.csv',
+      '2026-11-30',
+    );
+    expect(before?.debitDate).toBe('2026-11-30');
+    expect(sameDay && 'debitDate' in sameDay).toBe(false);
+    expect(after && 'debitDate' in after).toBe(false);
+  });
+
   it('reporte l’imputation seulement quand il y en a une', () => {
     const imputation = { kind: 'charge' as const, memberId: 'alice' };
     const [withMember, without] = importDraftsFrom([reviewed({ imputation }), reviewed()], 'f.csv');

@@ -91,7 +91,8 @@ const transactionsValid = (items: unknown, schemaVersion: number): boolean => {
         isObject(item) &&
         isString(item.status) &&
         statuses.includes(item.status) &&
-        (item.verified === undefined || typeof item.verified === 'boolean'),
+        (item.verified === undefined || typeof item.verified === 'boolean') &&
+        (item.debitDate === undefined || isString(item.debitDate)),
     )
   );
 };

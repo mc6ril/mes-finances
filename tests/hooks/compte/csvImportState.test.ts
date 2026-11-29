@@ -93,6 +93,12 @@ describe('import d’un relevé : étapes', () => {
     expect(includedRows(reviewing())).toHaveLength(1);
   });
 
+  it('démarre sans date de débit et la garde jusqu’à l’enregistrement', () => {
+    expect(initialCsvImportState().debitDate).toBe('');
+    const state = csvImportReducer(reviewing(), { type: 'setDebitDate', debitDate: '2026-11-30' });
+    expect(csvImportReducer(state, { type: 'back' }).debitDate).toBe('2026-11-30');
+  });
+
   it('compte les colonnes sur les 20 premières lignes', () => {
     expect(columnCount([])).toBe(0);
     expect(columnCount([['a'], ['a', 'b', 'c']])).toBe(3);

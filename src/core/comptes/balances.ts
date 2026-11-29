@@ -1,6 +1,9 @@
 import { addDays, addMonths, monthEnd, monthStart } from '../shared/dates';
 import type { Account, Cents, IsoDate, MonthKey, Transaction, TransactionType } from '../shared/model';
 
+/** Jour où l'opération touche le solde : la date de débit si elle existe (carte à débit différé). */
+export const balanceDate = (transaction: Transaction): IsoDate => transaction.debitDate ?? transaction.date;
+
 export const isCounted = (transaction: Transaction): boolean => transaction.status !== 'prevu';
 
 /** Passée et cochée « vérifiée sur mon relevé ». */
@@ -43,8 +46,8 @@ const effectsBetween = (
   options: BalanceOptions,
 ): Cents[] =>
   transactions
-    .filter((transaction) => transaction.date >= from && transaction.date <= to)
-    .filter((transaction) => transaction.date >= account.openingDate)
+    .filter((transaction) => balanceDate(transaction) >= from && balanceDate(transaction) <= to)
+    .filter((transaction) => balanceDate(transaction) >= account.openingDate)
     .filter((transaction) => isIncluded(transaction, options))
     .map((transaction) => signedEffectOn(account.id, transaction))
     .filter((effect) => effect !== 0);
@@ -128,7 +131,9 @@ export const livePosition = (
   const opening = balanceBefore(account, transactions, from, {});
   const inRange = transactions.filter(
     (transaction) =>
-      transaction.date >= from && transaction.date <= to && transaction.date >= account.openingDate,
+      balanceDate(transaction) >= from &&
+      balanceDate(transaction) <= to &&
+      balanceDate(transaction) >= account.openingDate,
   );
   const totalOf = (keep: (transaction: Transaction) => boolean): Cents =>
     inRange.filter(keep).reduce((total, transaction) => total + signedEffectOn(account.id, transaction), 0);
@@ -153,13 +158,15 @@ export const balanceSeries = (
   transactions
     .filter(
       (transaction) =>
-        transaction.date >= from && transaction.date <= to && transaction.date >= account.openingDate,
+        balanceDate(transaction) >= from &&
+        balanceDate(transaction) <= to &&
+        balanceDate(transaction) >= account.openingDate,
     )
     .filter((transaction) => isIncluded(transaction, options))
     .forEach((transaction) => {
       byDate.set(
-        transaction.date,
-        (byDate.get(transaction.date) ?? 0) + signedEffectOn(account.id, transaction),
+        balanceDate(transaction),
+        (byDate.get(balanceDate(transaction)) ?? 0) + signedEffectOn(account.id, transaction),
       );
     });
   const points: BalancePoint[] = [];

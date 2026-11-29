@@ -389,8 +389,15 @@ export const reviewImport = (
   });
 };
 
-/** Opérations à enregistrer : les lignes cochées, marquées importées avec le nom du fichier. */
-export const importDraftsFrom = (rows: ImportReviewRow[], fileName: string): TransactionDraft[] =>
+/**
+ * Opérations à enregistrer : les lignes cochées, marquées importées avec le nom du fichier.
+ * `debitDate` (relevé de carte à débit différé) vaut pour les lignes payées avant ce jour.
+ */
+export const importDraftsFrom = (
+  rows: ImportReviewRow[],
+  fileName: string,
+  debitDate: IsoDate | null = null,
+): TransactionDraft[] =>
   rows
     .filter((row) => row.include)
     .map((row) => ({
@@ -406,4 +413,5 @@ export const importDraftsFrom = (rows: ImportReviewRow[], fileName: string): Tra
       paymentMethod: '',
       comment: `Import ${fileName}`,
       imported: true,
+      ...(debitDate && debitDate > row.draft.date ? { debitDate } : {}),
     }));

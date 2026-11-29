@@ -341,6 +341,12 @@ const toVersion15 = (dataset: Dataset): Dataset => dataset;
  */
 const toVersion16 = (dataset: Dataset): Dataset => dataset;
 
+/**
+ * v17 : une opération peut porter une date de débit (`debitDate`, carte à débit différé). Rien à convertir ;
+ * la version empêche une ancienne appli, qui compterait l'achat au solde du mauvais jour, de modifier l'espace.
+ */
+const toVersion17 = (dataset: Dataset): Dataset => dataset;
+
 const toVersion6 = (dataset: Dataset): Dataset => ({ ...dataset, monthNotes: dataset.monthNotes ?? [] });
 
 const STEPS: { version: number; apply: (dataset: Dataset) => Dataset }[] = [
@@ -358,6 +364,7 @@ const STEPS: { version: number; apply: (dataset: Dataset) => Dataset }[] = [
   { version: 14, apply: toVersion14 },
   { version: 15, apply: toVersion15 },
   { version: 16, apply: toVersion16 },
+  { version: 17, apply: toVersion17 },
 ];
 
 const upToVersion2 = (dataset: LegacyDataset): Dataset => {
