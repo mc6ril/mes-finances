@@ -1,5 +1,5 @@
 import { parseFlexibleDate } from '../shared/dates';
-import type { Account, AccountGroup, AccountKind, IsoDate } from '../shared/model';
+import type { Account, AccountGroup, AccountKind, Dataset, IsoDate } from '../shared/model';
 import { parseEuros } from '../shared/money';
 
 const GROUP_BY_KIND: Record<AccountKind, AccountGroup> = {
@@ -69,3 +69,20 @@ export const newAccountDraft = ({
   archived: false,
   color: '#64748b',
 });
+
+type AccountTraces = Pick<Dataset, 'transactions' | 'savingsMovements' | 'valuations' | 'commonMonths'>;
+
+/**
+ * Le compte a servi : solde de départ, opération, virement, mouvement, valorisation ou ligne
+ * d'épargne du commun. Il s'archive alors au lieu de se supprimer, pour ne pas fausser le passé.
+ */
+export const accountHasHistory = (account: Account, traces: AccountTraces): boolean => {
+  const id = account.id;
+  return (
+    account.openingBalance !== 0 ||
+    traces.transactions.some((tx) => tx.accountId === id || tx.counterpartAccountId === id) ||
+    traces.savingsMovements.some((movement) => movement.accountId === id) ||
+    traces.valuations.some((valuation) => valuation.accountId === id) ||
+    traces.commonMonths.some((month) => month.savingsRates?.some((rate) => rate.accountId === id) ?? false)
+  );
+};

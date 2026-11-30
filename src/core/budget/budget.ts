@@ -550,6 +550,25 @@ export const savingsCategoryOfAccount = (
 };
 
 /**
+ * Catégorie d'épargne à supprimer avec un compte : celle de son nom, sauf si un autre compte porte
+ * le même nom et s'en sert encore. null : rien à supprimer.
+ */
+export const savingsCategoryOfDeletedAccount = (
+  account: Account,
+  accounts: Account[],
+  categories: Category[],
+): Category | null => {
+  const name = comparable(account.name);
+  const shared = accounts.some((other) => other.id !== account.id && comparable(other.name) === name);
+  if (shared) {
+    return null;
+  }
+  return (
+    categories.find((category) => category.group === 'epargne' && comparable(category.name) === name) ?? null
+  );
+};
+
+/**
  * Compte d'épargne qui suit sa catégorie, dans l'autre sens : archiver, réactiver ou renommer la
  * catégorie depuis Paramètres fait de même pour le compte du même nom. null : rien à changer.
  */

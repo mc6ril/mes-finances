@@ -3,7 +3,7 @@ import { fail } from '@/core/shared/errors';
 import type { Dataset, MonthBudget } from '@/core/shared/model';
 import { createInitialDataset } from '@/core/shared/seed';
 import { createFinanceUseCases } from '@/core/usecases/finance';
-import { anAccount, aTransaction } from '../fixtures';
+import { anAccount, aTransaction, aValuation } from '../fixtures';
 import { fakeGateway, fixedClock, sequentialIds } from './fakeGateway';
 
 const NOW = '2026-11-08T10:00:00.000Z';
@@ -274,6 +274,131 @@ describe('comptes, catégories et objectifs', () => {
     expect(calls[1]).toMatchObject({
       collection: 'categories',
       items: [{ id: 'id-2', name: 'Assurance-vie', group: 'epargne' }],
+    });
+  });
+});
+
+describe('suppression d’un compte', () => {
+  const pea = anAccount({ id: 'pea', name: 'PEA', kind: 'bourse', group: 'investissement' });
+  const peaCategory = {
+    id: 'cat-pea',
+    name: 'PEA',
+    group: 'epargne' as const,
+    period: 'mensuel' as const,
+    archived: false,
+  };
+  const withPea = (extra: Partial<Dataset> = {}): Dataset => {
+    const dataset = base();
+    return {
+      ...dataset,
+      accounts: [...dataset.accounts, pea],
+      categories: [...dataset.categories, peaCategory],
+      ...extra,
+    };
+  };
+
+  it('supprime un compte vierge et sa ligne d’épargne', async () => {
+    const { useCases, calls } = setup(withPea());
+    expect(await useCases.deleteAccount(pea)).toEqual({ ok: true, value: undefined });
+    expect(calls).toEqual([
+      {
+        kind: 'remove',
+        collection: 'accounts',
+        keys: ['pea'],
+        log: { action: 'suppression', entity: 'Compte', summary: 'PEA' },
+      },
+      {
+        kind: 'remove',
+        collection: 'categories',
+        keys: ['cat-pea'],
+        log: { action: 'suppression', entity: 'Catégorie', summary: 'PEA' },
+      },
+    ]);
+  });
+
+  it('garde la ligne d’épargne quand un autre compte porte le même nom', async () => {
+    const twin = { ...pea, id: 'pea-2' };
+    const dataset = withPea();
+    const { useCases, calls } = setup({ ...dataset, accounts: [...dataset.accounts, twin] });
+    await useCases.deleteAccount(twin);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ kind: 'remove', collection: 'accounts', keys: ['pea-2'] });
+  });
+
+  it('détache le compte des objectifs et des règles d’import', async () => {
+    const goal = {
+      id: 'g1',
+      name: 'PEA',
+      targetAmount: 0,
+      targetDate: '2080-12-31',
+      initialAmount: 0,
+      monthlyContribution: 5000,
+      linkedAccountIds: ['pea', 'av'],
+      startDate: '2026-11-01',
+      startAmount: 0,
+    };
+    const dataset = withPea({ goals: [goal] });
+    const rule = {
+      id: 'r1',
+      match: 'PEA',
+      type: 'investissement' as const,
+      categoryId: null,
+      memberId: null,
+    };
+    const settings = {
+      ...dataset.settings,
+      importRules: [
+        { ...rule, counterpartAccountId: 'pea' },
+        { ...rule, id: 'r2', counterpartAccountId: 'av' },
+      ],
+    };
+    const { useCases, calls } = setup({ ...dataset, settings });
+    await useCases.deleteAccount(pea);
+    expect(calls).toContainEqual(
+      expect.objectContaining({
+        kind: 'upsert',
+        collection: 'goals',
+        items: [{ ...goal, linkedAccountIds: ['av'] }],
+      }),
+    );
+    expect(calls).toContainEqual(
+      expect.objectContaining({
+        kind: 'settings',
+        patch: {
+          importRules: [
+            { ...rule, counterpartAccountId: null },
+            { ...rule, id: 'r2', counterpartAccountId: 'av' },
+          ],
+        },
+      }),
+    );
+  });
+
+  it('refuse un compte qui a un historique : il s’archive', async () => {
+    const { useCases, calls } = setup(withPea({ valuations: [aValuation({ accountId: 'pea' })] }));
+    expect(await useCases.deleteAccount(pea)).toMatchObject({
+      ok: false,
+      error: { code: 'account-has-history' },
+    });
+    expect(calls).toEqual([]);
+  });
+
+  it('refuse le compte principal de l’espace', async () => {
+    const dataset = base();
+    const main = dataset.accounts.find((account) => account.id === dataset.settings.mainAccountId);
+    const { useCases, calls } = setup(dataset);
+    expect(await useCases.deleteAccount(main ?? pea)).toMatchObject({
+      ok: false,
+      error: { code: 'account-main-protected' },
+    });
+    expect(calls).toEqual([]);
+  });
+
+  it('ne fait rien sans données ouvertes', async () => {
+    const { useCases } = setup(null);
+    expect(await useCases.deleteAccount(pea)).toMatchObject({
+      ok: false,
+      error: { code: 'data-not-loaded' },
     });
   });
 });

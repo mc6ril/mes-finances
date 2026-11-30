@@ -52,6 +52,8 @@ const MESSAGES: Record<AppErrorCode, (error: AppError) => string> = {
   'goal-investing-incomplete': () =>
     'Renseigne un nom, un versement mensuel, un horizon, un départ, au moins un compte lié et des montants valides.',
   'data-not-loaded': () => 'Les données ne sont pas encore chargées. Réessaie dans un instant.',
+  'account-has-history': () => 'Ce compte a un historique : archive-le plutôt.',
+  'account-main-protected': () => 'Le compte principal de l’espace ne peut pas être supprimé.',
   'transaction-date-invalid': () => 'Date invalide',
   'transaction-debit-date-invalid': () => 'Date de débit invalide ou antérieure à l’opération',
   'transaction-label-empty': () => 'Le libellé est obligatoire',
