@@ -399,54 +399,28 @@ export const groupTotal = (
   key: 'available' | 'actual' | 'upcoming',
 ): Cents => lines.filter((line) => line.group === group).reduce((total, line) => total + line[key], 0);
 
-export type MonthBudgetSummary = {
-  income: Cents;
-  plannedIncome: Cents;
-  /** Charges fixes + dépenses personnelles + dépenses des budgets annuels du mois. */
-  spending: Cents;
-  /** Prévu des charges fixes et dépenses personnelles + provision des budgets annuels. */
-  plannedSpending: Cents;
-  saving: Cents;
-  plannedSaving: Cents;
-  balance: Cents;
-  plannedBalance: Cents;
-};
+/** Répartition du budget du mois : ce qu'il y a à répartir, ce qui est prévu, ce qu'il reste à prévoir. */
+export type BudgetPlan = { toAllocate: Cents; planned: Cents; remaining: Cents };
 
-/** Résumé du mois (espace perso) : revenus, dépenses et épargne, en réel et en prévu, et le solde. */
-export const monthBudgetSummary = (
-  lines: BudgetLine[],
-  provision: Cents,
-  annualSpent: Cents,
-): MonthBudgetSummary => {
-  const income = groupTotal(lines, 'revenu', 'actual');
-  const plannedIncome = groupTotal(lines, 'revenu', 'available');
-  const spending = groupTotal(lines, 'fixe', 'actual') + groupTotal(lines, 'plaisir', 'actual') + annualSpent;
-  const plannedSpending =
-    provision + groupTotal(lines, 'fixe', 'available') + groupTotal(lines, 'plaisir', 'available');
-  const saving = groupTotal(lines, 'epargne', 'actual');
-  const plannedSaving = groupTotal(lines, 'epargne', 'available');
-  return {
-    income,
-    plannedIncome,
-    spending,
-    plannedSpending,
-    saving,
-    plannedSaving,
-    balance: income - spending - saving,
-    plannedBalance: plannedIncome - plannedSpending - plannedSaving,
-  };
-};
+/** Prévu des dépenses : budgets des charges fixes et dépenses personnelles + provision des budgets annuels. */
+export const plannedSpendingOf = (lines: BudgetLine[], provision: Cents): Cents =>
+  provision + groupTotal(lines, 'fixe', 'available') + groupTotal(lines, 'plaisir', 'available');
 
-export const annualActualInMonth = (
-  transactions: Transaction[],
-  categories: Category[],
-  month: MonthKey,
-): Cents => {
-  const actuals = categoryActuals(transactions, categories, month);
-  return categories
-    .filter(isAnnual)
-    .reduce((total, category) => total + (actuals[category.id]?.actual ?? 0), 0);
-};
+export const budgetPlan = (toAllocate: Cents, planned: Cents): BudgetPlan => ({
+  toAllocate,
+  planned,
+  remaining: toAllocate - planned,
+});
+
+/**
+ * Répartition du budget perso : à répartir = revenus prévus − épargne prévue. Le réel reste dans les
+ * tableaux : le mêler au prévu rendait le bandeau illisible.
+ */
+export const monthBudgetPlan = (lines: BudgetLine[], provision: Cents): BudgetPlan =>
+  budgetPlan(
+    groupTotal(lines, 'revenu', 'available') - groupTotal(lines, 'epargne', 'available'),
+    plannedSpendingOf(lines, provision),
+  );
 
 const takeWhile = <T>(items: T[], keep: (item: T) => boolean): T[] => {
   const stop = items.findIndex((item) => !keep(item));
