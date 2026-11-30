@@ -1,4 +1,5 @@
 import {
+  accountHasHistory,
   activeSavingsAccounts,
   groupOfKind,
   isSavingsAccount,
@@ -6,7 +7,7 @@ import {
   validateSavingsAccount,
   withKind,
 } from '@/core/comptes/accounts';
-import { anAccount } from '../fixtures';
+import { aMovement, anAccount, aTransaction, aValuation } from '../fixtures';
 
 describe('comptes', () => {
   it('déduit le groupe du type de compte', () => {
@@ -70,5 +71,49 @@ describe('saisie d’un compte d’épargne', () => {
     expect(validateSavingsAccount({ ...valid, date: 'demain' })).toBeNull();
     expect(validateSavingsAccount({ ...valid, balance: '-10' })).toBeNull();
     expect(validateSavingsAccount({ ...valid, balance: 'dix' })).toBeNull();
+  });
+});
+
+describe('historique d’un compte', () => {
+  const pea = anAccount({ id: 'pea', name: 'PEA', kind: 'bourse', group: 'investissement' });
+  const empty = { transactions: [], savingsMovements: [], valuations: [], commonMonths: [] };
+
+  it('n’en voit aucun pour un compte vierge', () => {
+    expect(accountHasHistory(pea, empty)).toBe(false);
+  });
+
+  it('compte un solde de départ, déjà inclus dans le patrimoine', () => {
+    expect(accountHasHistory({ ...pea, openingBalance: 2000 }, empty)).toBe(true);
+  });
+
+  it('compte une opération sur le compte ou un virement vers lui', () => {
+    expect(accountHasHistory(pea, { ...empty, transactions: [aTransaction({ accountId: 'pea' })] })).toBe(
+      true,
+    );
+    expect(
+      accountHasHistory(pea, { ...empty, transactions: [aTransaction({ counterpartAccountId: 'pea' })] }),
+    ).toBe(true);
+  });
+
+  it('compte un mouvement d’épargne ou une valorisation', () => {
+    expect(accountHasHistory(pea, { ...empty, savingsMovements: [aMovement({ accountId: 'pea' })] })).toBe(
+      true,
+    );
+    expect(accountHasHistory(pea, { ...empty, valuations: [aValuation({ accountId: 'pea' })] })).toBe(true);
+  });
+
+  it('compte une ligne d’épargne d’un mois du commun', () => {
+    const month = { month: '2026-11', envelope: null, savingsRates: [{ accountId: 'pea', rate: 0.1 }] };
+    expect(accountHasHistory(pea, { ...empty, commonMonths: [month] })).toBe(true);
+  });
+
+  it('ignore ce qui concerne les autres comptes', () => {
+    const others = {
+      transactions: [aTransaction({ accountId: 'courant' })],
+      savingsMovements: [aMovement({ accountId: 'av' })],
+      valuations: [aValuation({ accountId: 'av' })],
+      commonMonths: [{ month: '2026-11', envelope: null, savingsRates: null }],
+    };
+    expect(accountHasHistory(pea, others)).toBe(false);
   });
 });

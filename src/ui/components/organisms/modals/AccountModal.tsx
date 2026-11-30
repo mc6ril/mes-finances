@@ -281,7 +281,7 @@ const AccountModal = ({ account: initial, months, endDate, onClose }: AccountMod
         )}
       </div>
       {editing && (
-        <SavingsAccountForm account={account} onClose={() => setEditing(false)} onArchived={onClose} />
+        <SavingsAccountForm account={account} onClose={() => setEditing(false)} onRemoved={onClose} />
       )}
       {confirm && (
         <ConfirmDialog
