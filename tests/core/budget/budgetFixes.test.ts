@@ -1,4 +1,4 @@
-import { annualActualInMonth, budgetLines, propagateBudgetLine } from '@/core/budget/budget';
+import { budgetLines, propagateBudgetLine } from '@/core/budget/budget';
 import { orderCategories } from '@/core/budget/categoryOrder';
 import { patrimoineSeries } from '@/core/patrimoine/patrimoine';
 import type { MonthBudget } from '@/core/shared/model';
@@ -46,19 +46,6 @@ describe('propagateBudgetLine', () => {
     const later = { ...budgetOf('2026-11', 10000), planned: { restaurants: 10000, shopping: 7000 } };
     const result = propagateBudgetLine([budgetOf('2026-10', 10000), later], '2026-10', 'restaurants', 8000);
     expect(result[1]?.planned).toEqual({ restaurants: 8000, shopping: 7000 });
-  });
-});
-
-describe('annualActualInMonth', () => {
-  it('additionne les dépenses réalisées du mois sur les catégories annuelles', () => {
-    const categories = [aCategory(), aCategory({ id: 'voyages', name: 'Voyages', period: 'annuel' })];
-    const transactions = [
-      aTransaction({ categoryId: 'voyages', amount: -30000, date: '2026-11-04' }),
-      aTransaction({ categoryId: 'voyages', amount: -5000, date: '2026-11-20', status: 'prevu' }),
-      aTransaction({ categoryId: 'voyages', amount: -9000, date: '2026-10-20' }),
-      aTransaction({ categoryId: 'restaurants', amount: -2000, date: '2026-11-05' }),
-    ];
-    expect(annualActualInMonth(transactions, categories, '2026-11')).toBe(30000);
   });
 });
 

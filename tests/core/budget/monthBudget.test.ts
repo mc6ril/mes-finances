@@ -3,7 +3,7 @@ import {
   budgetLines,
   budgetUsage,
   hasSpendingLimit,
-  monthBudgetSummary,
+  monthBudgetPlan,
   SPENDING_ALERT_THRESHOLD,
   spendingStatus,
 } from '@/core/budget/budget';
@@ -71,7 +71,7 @@ describe('lignes de budget sans montant prévu', () => {
   });
 });
 
-describe('résumé du mois', () => {
+describe('répartition du budget perso', () => {
   const lines = [
     aLine('revenu', 300000, 280000),
     aLine('fixe', 100000, 90000),
@@ -79,30 +79,21 @@ describe('résumé du mois', () => {
     aLine('epargne', 40000, 40000),
   ];
 
-  it('additionne revenus, dépenses (budgets annuels compris) et épargne, en réel et en prévu', () => {
-    expect(monthBudgetSummary(lines, 10000, 5000)).toEqual({
-      income: 280000,
-      plannedIncome: 300000,
-      spending: 90000 + 60000 + 5000,
-      plannedSpending: 100000 + 50000 + 10000,
-      saving: 40000,
-      plannedSaving: 40000,
-      balance: 280000 - 155000 - 40000,
-      plannedBalance: 300000 - 160000 - 40000,
+  it('répartit les revenus prévus moins l’épargne prévue sur les dépenses et la provision annuelle', () => {
+    expect(monthBudgetPlan(lines, 10000)).toEqual({
+      toAllocate: 300000 - 40000,
+      planned: 100000 + 50000 + 10000,
+      remaining: 300000 - 40000 - 160000,
     });
   });
 
+  it('ignore le réel : seul le prévu se répartit', () => {
+    const more = [...lines, aLine('revenu', 0, 50000)];
+    expect(monthBudgetPlan(more, 10000)).toEqual(monthBudgetPlan(lines, 10000));
+  });
+
   it('vaut zéro sans aucune ligne', () => {
-    expect(monthBudgetSummary([], 0, 0)).toEqual({
-      income: 0,
-      plannedIncome: 0,
-      spending: 0,
-      plannedSpending: 0,
-      saving: 0,
-      plannedSaving: 0,
-      balance: 0,
-      plannedBalance: 0,
-    });
+    expect(monthBudgetPlan([], 0)).toEqual({ toAllocate: 0, planned: 0, remaining: 0 });
   });
 });
 

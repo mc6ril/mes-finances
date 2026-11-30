@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { budgetUsage } from '@/core/budget/budget';
-import type { CommonBudgetPlan as Plan } from '@/core/commun/commonMonth';
+import { budgetUsage, type BudgetPlan as Plan } from '@/core/budget/budget';
 import type { Cents } from '@/core/shared/model';
 import Amount from '@/ui/components/atoms/Amount';
 import ProgressBar, { type ProgressTone } from '@/ui/components/atoms/ProgressBar';
@@ -27,17 +26,29 @@ const remainingState = (remaining: Cents): { tone: ProgressTone; hint: string; c
   return { tone: 'critical', hint: 'Prévu au-delà de ce qu’il y a à répartir', className: 'text-negative' };
 };
 
-/** Commun : ce qu'il y a à répartir sur les budgets du mois, ce qui est prévu, ce qu'il reste à prévoir. */
-const CommonBudgetPlan = ({ plan }: { plan: Plan }) => {
+const HINTS = {
+  perso: {
+    toAllocate: 'Revenus prévus − épargne prévue',
+    planned: 'Budgets des dépenses fixes, personnelles et annuelles',
+  },
+  commun: {
+    toAllocate: 'Enveloppe + report + autres entrées − épargne',
+    planned: 'Budgets des dépenses fixes, communes et annuelles',
+  },
+};
+
+/** Ce qu'il y a à répartir sur les budgets du mois, ce qui est prévu, ce qu'il reste à prévoir. */
+const BudgetPlan = ({ plan, isCommon }: { plan: Plan; isCommon: boolean }) => {
+  const hints = HINTS[isCommon ? 'commun' : 'perso'];
   const state = remainingState(plan.remaining);
   return (
     // Collée sous l'en-tête une fois dépassée en descendant : on voit le reste à prévoir en remplissant les budgets.
     <Card className="sticky top-[calc(var(--header-height)+0.5rem)] z-20">
       <div className="grid grid-cols-3 gap-x-4 sm:gap-x-8">
-        <Figure label="À répartir" hint="Enveloppe + report + autres entrées − épargne">
+        <Figure label="À répartir" hint={hints.toAllocate}>
           <Amount cents={plan.toAllocate} />
         </Figure>
-        <Figure label="Prévu" hint="Budgets des dépenses fixes, communes et annuelles">
+        <Figure label="Prévu" hint={hints.planned}>
           <Amount cents={plan.planned} />
         </Figure>
         <Figure label="Reste à prévoir" hint={state.hint}>
@@ -54,4 +65,4 @@ const CommonBudgetPlan = ({ plan }: { plan: Plan }) => {
   );
 };
 
-export default CommonBudgetPlan;
+export default BudgetPlan;

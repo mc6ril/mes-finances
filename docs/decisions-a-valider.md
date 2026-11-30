@@ -5,8 +5,10 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 
 ## Répartition commun (2026-11-22)
 
-- Budget du commun : le bandeau réel/prévu devient une répartition. À répartir = enveloppe + report + autres entrées − épargne prévue ; prévu = budgets fixes et communs + provision annuelle ; reste à prévoir = la différence. Le perso garde son bandeau.
+- Budget du commun : le bandeau réel/prévu devient une répartition. À répartir = enveloppe + report + autres entrées − épargne prévue ; prévu = budgets fixes et communs + provision annuelle ; reste à prévoir = la différence.
   Pourquoi : le bandeau sert à remplir les budgets du mois ; le réel est déjà dans le récapitulatif, et le mélanger au prévu rendait les chiffres illisibles.
+- Budget perso (2026-11-30) : même barre ; à répartir = revenus prévus − épargne prévue.
+  Pourquoi : même illisibilité du bandeau réel/prévu ; le réel reste dans les tableaux.
 - Les retraits d'épargne restent hors de « À répartir ».
   Pourquoi : ils financent des dépenses précises (vacances, impôts), pas le budget du mois.
 - Un budget annuel à 0 € = catégorie suivie sans provision ni dépassement (« Non budgété »). Pas encore codé.
