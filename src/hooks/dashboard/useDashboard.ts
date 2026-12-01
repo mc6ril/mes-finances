@@ -1,15 +1,26 @@
 import { useMemo } from 'react';
-import { dashboardContent, dashboardFigures, monthOverview, spendingSlices } from '@/core/budget/overview';
+import {
+  commonMonthReport,
+  dashboardContent,
+  monthOverview,
+  monthReport,
+  spendingSlices,
+} from '@/core/budget/overview';
 import { balanceChartPoints } from '@/core/comptes/balances';
 import { useDataset } from '@/hooks/useFinance';
 import { usePeriod } from '@/hooks/usePeriod';
 
-/** Données du tableau de bord du mois courant : synthèse, chiffres, contenu saisi et graphiques. */
+/** Données du tableau de bord du mois choisi : synthèse, bilan du mois, contenu saisi et graphiques. */
 export const useDashboard = () => {
   const dataset = useDataset();
-  const { currentMonth: month, today } = usePeriod();
+  const { month, today } = usePeriod();
   const overview = useMemo(() => monthOverview(dataset, month, today), [dataset, month, today]);
-  const figures = useMemo(() => dashboardFigures(dataset, overview, month), [dataset, overview, month]);
+  const isCommon = dataset.settings.kind === 'commun';
+  const report = useMemo(() => monthReport(dataset, month, today), [dataset, month, today]);
+  const commonReport = useMemo(
+    () => (isCommon ? commonMonthReport(dataset, month, today) : null),
+    [isCommon, dataset, month, today],
+  );
   const slices = useMemo(() => spendingSlices(dataset, month), [dataset, month]);
   const content = useMemo(() => dashboardContent(dataset), [dataset]);
   const { mainAccount, date } = overview;
@@ -21,11 +32,12 @@ export const useDashboard = () => {
     dataset,
     month,
     overview,
-    figures,
+    report,
+    commonReport,
     slices,
     content,
     balancePoints,
-    isCommon: dataset.settings.kind === 'commun',
+    isCommon,
     hasTransactions: dataset.transactions.length > 0,
   };
 };

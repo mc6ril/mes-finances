@@ -26,7 +26,7 @@ type AttentionProps = { dataset: Dataset; lines: BudgetLine[] };
 
 /** Ce qui demande une action : opérations à classer, catégories dépassées. Rien s'il n'y a rien. */
 const Attention = ({ dataset, lines }: AttentionProps) => {
-  const { currentMonth, setMonth } = usePeriod();
+  const { month, currentMonth } = usePeriod();
   const pending = useMemo(() => toClassify(dataset.transactions, dataset.accounts), [dataset]);
   const over = overBudgetLines(lines).length;
   if (pending.count === 0 && over === 0) {
@@ -41,8 +41,8 @@ const Attention = ({ dataset, lines }: AttentionProps) => {
         </Item>
       )}
       {over > 0 && (
-        <Item to="/budget" icon={CircleAlert} tone="text-negative" onClick={() => setMonth(currentMonth)}>
-          {`${over} catégorie${over > 1 ? 's' : ''} dépassée${over > 1 ? 's' : ''} ce mois-ci`}
+        <Item to="/budget" icon={CircleAlert} tone="text-negative">
+          {`${over} catégorie${over > 1 ? 's' : ''} dépassée${over > 1 ? 's' : ''}${month === currentMonth ? ' ce mois-ci' : ''}`}
         </Item>
       )}
     </div>

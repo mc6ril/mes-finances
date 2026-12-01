@@ -24,6 +24,8 @@ type BalanceChartProps = { points: BalanceChartPoint[]; hasTransactions: boolean
 /** Solde du compte principal sur trois mois : réel, puis projection avec les opérations prévues. */
 const BalanceChart = ({ points, hasTransactions, isCommon }: BalanceChartProps) => {
   const { series, ink } = useChartTheme();
+  // Mois terminé : la projection se réduit au dernier point, déjà réel.
+  const hasProjection = points.some((point) => point.reel === null && point.projete !== null);
   return (
     <Card
       title="Évolution du solde"
@@ -35,7 +37,9 @@ const BalanceChart = ({ points, hasTransactions, isCommon }: BalanceChartProps) 
           <Legend
             items={[
               { label: 'Solde réel', color: series[0] ?? '' },
-              { label: 'Projection avec opérations prévues', color: series[0] ?? '', dashed: true },
+              ...(hasProjection
+                ? [{ label: 'Projection avec opérations prévues', color: series[0] ?? '', dashed: true }]
+                : []),
             ]}
           />
           <div className="h-64">

@@ -3,6 +3,19 @@
 Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas encore comme règles générales.
 À relire dans une conversation dédiée : garder (passe dans [decisions.md](decisions.md)), reformuler ou jeter, puis retirer d'ici.
 
+## Tableau de bord perso (2026-12-01)
+
+- Le tableau de bord suit le mois choisi et répond à une question : comment se passe (ou s'est terminé) ce mois. Quatre cartes : résultat, écart au budget mensuel, épargne nette, solde. Le patrimoine reste sur sa page.
+  Pourquoi : huit cartes donnaient les éléments sans la réponse ; un reste du budget perso à −51 € passait pour le résultat.
+- Résultat du mois = revenus − dépenses, à la date d'achat comme le Budget ; budgets annuels inclus, épargne exclue.
+  Pourquoi : avec le débit différé, le compte paie le mois précédent ; seul le résultat à la date d'achat dit si le mois est gagnant.
+- Écart au budget sur les seules catégories mensuelles, budgets annuels cités à part.
+  Pourquoi : mêmes groupes que l'écran Budget ; « Charges fixes » mélangeait impôts et fixes mensuelles.
+- Épargne nette = versé − retiré, y compris un retrait saisi sur le compte d'épargne. Le Bilan annuel ne voit pas encore ce dernier cas.
+  Pourquoi : 320 € « épargnés » alors que 600 € sortaient du LDDS donnaient un mois trop beau.
+- Commun : mêmes quatre cartes. Résultat = enveloppe + autres entrées − épargne − dépenses, sans le report ; le reste cumulé (avec report) en détail. Les virements de fin de mois quittent le tableau de bord.
+  Pourquoi : les revenus du compte commun ne disent pas comment s'est passé le mois, l'enveloppe si ; le report mélangeait ce mois et les précédents ; les virements se règlent depuis le Budget du commun.
+
 ## Répartition commun (2026-11-22)
 
 - Budget du commun : le bandeau réel/prévu devient une répartition. À répartir = enveloppe + report + autres entrées − épargne prévue ; prévu = budgets fixes et communs + provision annuelle ; reste à prévoir = la différence.

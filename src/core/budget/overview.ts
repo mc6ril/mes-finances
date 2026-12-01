@@ -1,4 +1,4 @@
-import { savedInMonth } from '@/core/budget/annual';
+import { netSavedInMonth } from '@/core/budget/annual';
 import {
   type BudgetLine,
   budgetLines,
@@ -9,8 +9,8 @@ import {
   monthTotals,
   plaisirAvailable,
   plaisirBudgetOf,
-  plaisirSpent,
 } from '@/core/budget/budget';
+import { commonMonthOf, commonMonthSummary } from '@/core/commun/household';
 import { activeSavingsAccounts } from '@/core/comptes/accounts';
 import { accountBalanceAt } from '@/core/comptes/balances';
 import { type PatrimoineContext, patrimoineAt } from '@/core/patrimoine/patrimoine';
@@ -93,8 +93,6 @@ export const monthOverview = (dataset: Dataset, month: MonthKey, today: IsoDate)
   const budget = budgetOf(dataset, month);
   const lines = linesFor(dataset, month);
   const totals = monthTotals(dataset.transactions, dataset.categories, month);
-  const plaisirBudget = plaisirBudgetFor(dataset, month);
-  const spent = plaisirSpent(dataset.transactions, dataset.categories, month);
   const date = referenceDate(month, today);
   const mainAccount =
     dataset.accounts.find((account) => account.id === dataset.settings.mainAccountId) ?? null;
@@ -109,8 +107,6 @@ export const monthOverview = (dataset: Dataset, month: MonthKey, today: IsoDate)
     budget,
     lines,
     totals,
-    plaisirBudget,
-    spent,
     date,
     mainAccount,
     balance,
@@ -141,41 +137,102 @@ export const spendingSlices = (dataset: Dataset, month: MonthKey): SpendingSlice
 
 export type MonthOverview = ReturnType<typeof monthOverview>;
 
-/** Ce que les chiffres du tableau de bord lisent dans la synthèse du mois. */
-type FiguresSource = {
-  totals: Pick<MonthTotals, 'epargne' | 'plaisir' | 'nonCategorise'>;
-  patrimoine: { personalTotal: Cents; contributions: Cents };
-  previousPatrimoine: { personalTotal: Cents; contributions: Cents };
-  plaisirBudget: Cents;
-  spent: Cents;
+export type MonthPhase = 'en-cours' | 'termine' | 'a-venir';
+
+export const monthPhase = (month: MonthKey, today: IsoDate): MonthPhase => {
+  const current = monthKeyOf(today);
+  if (month === current) {
+    return 'en-cours';
+  }
+  return month < current ? 'termine' : 'a-venir';
 };
 
-export type DashboardFigures = {
-  /** Virements d'épargne et versements saisis dans le mois. */
-  saved: Cents;
-  /** Dépenses personnelles et non catégorisées. */
-  variable: Cents;
-  /** Un compte était déjà suivi à la fin du mois précédent : l'évolution du patrimoine a un sens. */
-  hasPreviousMonth: boolean;
-  patrimoineDelta: Cents;
-  contributionsDelta: Cents;
-  /** Reste du budget mensuel des dépenses personnelles (négatif s'il est dépassé). */
-  remainingPlaisir: Cents;
+/** Bilan du mois à la date d'achat, comme le Budget : la dépense appartient au mois où elle est faite. */
+export type MonthReport = {
+  phase: MonthPhase;
+  revenus: Cents;
+  /** Toutes les dépenses du mois, budgets annuels et non catégorisé compris. */
+  depenses: Cents;
+  result: Cents;
+  /** Dépenses des catégories mensuelles (fixes et personnelles), comparables au budget mensuel. */
+  monthlySpent: Cents;
+  monthlyBudget: Cents;
+  annualSpent: Cents;
+  /** Versé vers l'épargne moins retiré. */
+  netSaved: Cents;
 };
 
-export const dashboardFigures = (
-  dataset: Dataset,
-  overview: FiguresSource,
-  month: MonthKey,
-): DashboardFigures => {
-  const previousMonthEnd = monthEnd(addMonths(month, -1));
+/** Dépenses des catégories mensuelles face au budget mensuel ; budgets annuels à part. */
+const budgetGap = (dataset: Dataset, month: MonthKey, totals: MonthTotals) => {
+  const monthly = linesFor(dataset, month).filter(
+    (line) => line.group === 'fixe' || line.group === 'plaisir',
+  );
+  const monthlySpent = monthly.reduce((total, line) => total + line.actual, 0);
   return {
-    saved: savedInMonth(overview.totals.epargne, dataset.savingsMovements, dataset.transactions, month),
-    variable: overview.totals.plaisir + overview.totals.nonCategorise,
-    hasPreviousMonth: dataset.accounts.some((account) => account.openingDate <= previousMonthEnd),
-    patrimoineDelta: overview.patrimoine.personalTotal - overview.previousPatrimoine.personalTotal,
-    contributionsDelta: overview.patrimoine.contributions - overview.previousPatrimoine.contributions,
-    remainingPlaisir: overview.plaisirBudget - overview.spent,
+    monthlySpent,
+    monthlyBudget: monthly.reduce((total, line) => total + line.available, 0),
+    annualSpent: totals.fixes + totals.plaisir - monthlySpent,
+  };
+};
+
+export const monthReport = (dataset: Dataset, month: MonthKey, today: IsoDate): MonthReport => {
+  const totals = monthTotals(dataset.transactions, dataset.categories, month);
+  return {
+    phase: monthPhase(month, today),
+    revenus: totals.revenus,
+    depenses: totals.depenses,
+    result: totals.revenus - totals.depenses,
+    ...budgetGap(dataset, month, totals),
+    netSaved: netSavedInMonth(
+      {
+        transactions: dataset.transactions,
+        categories: dataset.categories,
+        accounts: dataset.accounts,
+        movements: dataset.savingsMovements,
+      },
+      month,
+    ),
+  };
+};
+
+/**
+ * Bilan d'un mois du commun : ce que l'enveloppe a laissé une fois l'épargne et les dépenses
+ * payées, sans le report des mois précédents (gardé à part dans le reste cumulé).
+ */
+export type CommonMonthReport = {
+  phase: MonthPhase;
+  envelope: Cents;
+  /** Autres entrées et retraits d'épargne versés au disponible. */
+  otherInflows: Cents;
+  saved: Cents;
+  /** Épargne du mois moins les retraits. */
+  netSaved: Cents;
+  expenses: Cents;
+  result: Cents;
+  carriedOver: Cents;
+  remaining: Cents;
+  monthlySpent: Cents;
+  monthlyBudget: Cents;
+  annualSpent: Cents;
+  /** Virements d'épargne du mois déjà faits. */
+  transferred: boolean;
+};
+
+export const commonMonthReport = (dataset: Dataset, month: MonthKey, today: IsoDate): CommonMonthReport => {
+  const summary = commonMonthSummary(dataset, month);
+  const totals = monthTotals(dataset.transactions, dataset.categories, month);
+  return {
+    phase: monthPhase(month, today),
+    envelope: summary.envelope,
+    otherInflows: summary.inflows + summary.withdrawals,
+    saved: summary.totalSaved,
+    netSaved: summary.totalSaved - summary.withdrawals,
+    expenses: summary.expenses,
+    result: summary.balance - summary.carriedOver,
+    carriedOver: summary.carriedOver,
+    remaining: summary.balance,
+    transferred: Boolean(commonMonthOf(dataset, month).savingsTransfer),
+    ...budgetGap(dataset, month, totals),
   };
 };
 

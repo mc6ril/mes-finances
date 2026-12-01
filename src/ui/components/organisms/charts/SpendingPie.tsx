@@ -21,7 +21,7 @@ const SpendingPie = ({ slices, month }: SpendingPieProps) => {
       {slices.length === 0 ? (
         <EmptyState
           icon={Gauge}
-          title="Aucune dépense ce mois-ci"
+          title="Aucune dépense sur ce mois"
           description="Les dépenses catégorisées apparaîtront ici."
         />
       ) : (
