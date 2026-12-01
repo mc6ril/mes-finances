@@ -1,121 +1,58 @@
-import {
-  ArrowLeftRight,
-  Banknote,
-  Landmark,
-  PiggyBank,
-  Receipt,
-  Scale,
-  Wallet,
-  WalletCards,
-} from 'lucide-react';
-import type { MonthOverview } from '@/core/budget/overview';
-import { commonMonthOf, commonMonthSummary, memberLabel, membersOf } from '@/core/commun/household';
-import { pendingSettlements } from '@/core/commun/settlement';
-import { formatEuros, formatEurosRounded, formatRate } from '@/core/shared/format';
-import type { Dataset, MonthKey } from '@/core/shared/model';
+import { PiggyBank, Scale } from 'lucide-react';
+import type { CommonMonthReport, MonthOverview } from '@/core/budget/overview';
+import type { MonthKey } from '@/core/shared/model';
 import Amount from '@/ui/components/atoms/Amount';
 import StatCard from '@/ui/components/molecules/cards/StatCard';
+import { BalanceCard, BudgetGapCard } from '@/ui/components/organisms/dashboard/MonthCards';
+import { resultLabel } from '@/ui/labels/dashboard/month';
 
-type CommonStatsProps = { dataset: Dataset; month: MonthKey; overview: MonthOverview };
+type CommonStatsProps = { report: CommonMonthReport; overview: MonthOverview; month: MonthKey };
 
-/** Cartes du tableau de bord pour un espace commun : le mois du commun en un coup d'œil. */
-const CommonStats = ({ dataset, month, overview }: CommonStatsProps) => {
-  const summary = commonMonthSummary(dataset, month);
-  const members = membersOf(dataset);
-  const rate = dataset.settings.household?.contributionRate ?? 0;
-  const transferred = commonMonthOf(dataset, month).savingsTransfer;
-  const savingsValue = overview.patrimoine.byGroup.securise + overview.patrimoine.byGroup.investissement;
-  const pending = pendingSettlements(dataset, month);
-
-  return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatCard
-        label="Solde du compte commun"
-        icon={Wallet}
-        value={<Amount cents={overview.balance} />}
-        hint={
-          <>
-            Fin de mois avec opérations prévues : <Amount cents={overview.projectedBalance} />
-          </>
-        }
-      />
-      <StatCard
-        label="Revenus du couple"
-        icon={Banknote}
-        value={<Amount cents={summary.totalIncome} />}
-        hint={members
-          .map(
-            (member) =>
-              `${memberLabel(dataset, member.id)} ${formatEurosRounded(summary.incomes[member.id] ?? 0)}`,
-          )
-          .join(' · ')}
-      />
-      <StatCard
-        label="Enveloppe commune"
-        icon={WalletCards}
-        value={<Amount cents={summary.envelope} rounded />}
-        hint={`${formatRate(rate)} des revenus, arrondie`}
-      />
-      <StatCard
-        label="Dépenses communes"
-        icon={Receipt}
-        value={<Amount cents={summary.expenses} />}
-        hint={
-          <>
-            dont charges fixes <Amount cents={overview.totals.fixes} rounded />
-          </>
-        }
-      />
-      <StatCard
-        label="Épargne du mois"
-        icon={PiggyBank}
-        value={<Amount cents={summary.totalSaved} />}
-        hint={transferred ? 'Virée sur les comptes d’épargne' : 'À virer en fin de mois'}
-        accent="text-positive-ink bg-positive-soft"
-      />
-      <StatCard
-        label="Reste du mois"
-        icon={Scale}
-        value={<Amount cents={summary.balance} colored />}
-        hint={
-          <>
-            Disponible <Amount cents={summary.available} rounded /> − dépenses
-          </>
-        }
-        accent="text-warning-ink bg-warning-soft"
-      />
-      <StatCard
-        label="Épargne commune"
-        icon={Landmark}
-        value={<Amount cents={savingsValue} rounded />}
-        hint="Valeur des comptes d’épargne du commun"
-        accent="text-insight-ink bg-insight-soft"
-      />
-      <StatCard
-        label="Virements de fin de mois"
-        icon={ArrowLeftRight}
-        value={
-          pending.length === 0 ? (
-            <span className="text-positive">Tout est réglé</span>
-          ) : (
-            `${pending.length} à faire`
-          )
-        }
-        hint={
-          pending.length === 0
-            ? 'Aucun virement en attente'
-            : pending
-                .map(({ memberId, amount }) =>
-                  amount > 0
-                    ? `Commun → ${memberLabel(dataset, memberId)} ${formatEuros(amount)}`
-                    : `${memberLabel(dataset, memberId)} → commun ${formatEuros(-amount)}`,
-                )
-                .join(' · ')
-        }
-        accent="text-plaisir-ink bg-plaisir-soft"
-      />
-    </div>
-  );
-};
+/** Le mois du commun : résultat de l'enveloppe, budget, épargne, solde. */
+const CommonStats = ({ report, overview, month }: CommonStatsProps) => (
+  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <StatCard
+      label={resultLabel(report.phase)}
+      icon={Scale}
+      value={<Amount cents={report.result} signed colored />}
+      hint={
+        <>
+          enveloppe <Amount cents={report.envelope} rounded />
+          {report.otherInflows !== 0 && (
+            <>
+              {' '}
+              + entrées <Amount cents={report.otherInflows} rounded />
+            </>
+          )}{' '}
+          − épargne <Amount cents={report.saved} rounded /> − dépenses{' '}
+          <Amount cents={report.expenses} rounded /> · reste cumulé{' '}
+          <Amount cents={report.remaining} rounded />
+        </>
+      }
+      info="Ce que l’enveloppe du mois a laissé une fois l’épargne et les dépenses payées. Le reste cumulé ajoute le report des mois précédents."
+    />
+    <BudgetGapCard {...report} />
+    <StatCard
+      label="Épargne du mois"
+      icon={PiggyBank}
+      value={<Amount cents={report.netSaved} signed />}
+      hint={
+        report.transferred
+          ? 'Virée sur les comptes d’épargne'
+          : report.phase === 'termine'
+            ? 'Pas encore virée sur les comptes d’épargne'
+            : 'À virer en fin de mois'
+      }
+      accent="text-positive-ink bg-positive-soft"
+    />
+    <BalanceCard
+      phase={report.phase}
+      month={month}
+      balance={overview.balance}
+      projectedBalance={overview.projectedBalance}
+      isCommon
+    />
+  </div>
+);
 
 export default CommonStats;

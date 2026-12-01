@@ -124,6 +124,47 @@ export const depositsInMonth = (
     .reduce((total, movement) => total + movement.amount, 0);
 
 /**
+ * Épargne nette d'un mois : virements et versements vers l'épargne,
+ * moins les retraits ramenés sur un compte courant, de quelque côté qu'ils soient saisis.
+ */
+/**
+ * Virements sans catégorie saisis sur un compte d'épargne vers un compte courant : un retrait
+ * (montant négatif) réduit l'épargne, un apport l'augmente. Le côté courant ne les voit pas.
+ */
+const savingsSideTransfers = (transactions: Transaction[], accounts: Account[], month: MonthKey): Cents => {
+  const savings = savingsAccountIds(accounts);
+  return inMonth(transactions, month)
+    .filter(
+      (transaction) =>
+        isCounted(transaction) &&
+        isInternalMove(transaction) &&
+        !transaction.categoryId &&
+        savings.has(transaction.accountId) &&
+        transaction.counterpartAccountId !== null &&
+        !savings.has(transaction.counterpartAccountId),
+    )
+    .reduce((total, transaction) => total + transaction.amount, 0);
+};
+
+export const netSavedInMonth = (
+  input: {
+    transactions: Transaction[];
+    categories: Category[];
+    accounts: Account[];
+    movements: SavingsMovement[];
+  },
+  month: MonthKey,
+): Cents => {
+  const { transactions, categories, accounts, movements } = input;
+  const categorized = monthTotals(transactions, categories, month).epargne;
+  return (
+    savedInMonth(categorized, movements, transactions, month) +
+    sumOf(uncategorizedSavings(transactions, categories, accounts, month)) +
+    savingsSideTransfers(transactions, accounts, month)
+  );
+};
+
+/**
  * Épargne d'un mois : virements vers les catégories d'épargne, plus les versements saisis
  * directement dans Épargne et patrimoine (sans double comptage d'un versement déjà viré).
  */

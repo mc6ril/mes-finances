@@ -10,7 +10,7 @@ export type NavItem = {
 };
 
 export const NAV_ITEMS: NavItem[] = [
-  { path: '/', label: 'Tableau de bord', icon: LayoutDashboard, usesMonth: false, usesYear: false },
+  { path: '/', label: 'Tableau de bord', icon: LayoutDashboard, usesMonth: true, usesYear: false },
   { path: '/budget', label: 'Budget', icon: CalendarRange, usesMonth: true, usesYear: false },
   { path: '/compte', label: 'Opérations', icon: Wallet, usesMonth: true, usesYear: false },
   { path: '/patrimoine', label: 'Épargne et patrimoine', icon: PiggyBank, usesMonth: false, usesYear: false },
