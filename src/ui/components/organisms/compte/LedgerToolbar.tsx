@@ -82,7 +82,7 @@ const LedgerToolbar = ({
   }
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <SearchField search={search} onSearch={onSearch} className="w-full sm:w-72" />
+      <SearchField search={search} onSearch={onSearch} className="w-full @lg:w-72" />
       <div className="flex flex-wrap gap-2">
         <Button icon={FileUp} onClick={onImport}>
           Importer CSV

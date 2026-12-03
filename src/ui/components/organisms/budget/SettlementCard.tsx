@@ -22,6 +22,7 @@ import Button from '@/ui/components/atoms/Button';
 import { Checkbox } from '@/ui/components/atoms/form/Checkbox';
 import { Input } from '@/ui/components/atoms/form/Input';
 import Text from '@/ui/components/atoms/Text';
+import TextButton from '@/ui/components/atoms/TextButton';
 import Card from '@/ui/components/molecules/cards/Card';
 import { Field } from '@/ui/components/molecules/form/Field';
 import MoneyInput from '@/ui/components/molecules/form/MoneyInput';
@@ -202,7 +203,7 @@ const SettlementLines = ({
     {groups.map((group) => (
       <li key={group.key} className="flex flex-col gap-0.5">
         <span className="flex justify-between gap-2">
-          <span className="text-ink-secondary">{GROUP_LABELS[group.key](name)}</span>
+          <span className="min-w-0 text-ink-secondary">{GROUP_LABELS[group.key](name)}</span>
           <Amount cents={group.total} signed={!(owes && group.key === 'contribution')} />
         </span>
         {group.detailed &&
@@ -214,17 +215,16 @@ const SettlementLines = ({
               className="flex items-center justify-between gap-2 pl-3"
             >
               <span className="flex min-w-0 items-center gap-1">
-                <span className="min-w-0 truncate">{line.label}</span>
+                <span className="min-w-0 wrap-anywhere">{line.label}</span>
                 {line.adjustmentId && (
-                  <button
-                    type="button"
-                    aria-label={`Supprimer l’ajustement ${line.label}`}
-                    title="Supprimer l’ajustement"
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    icon={Trash2}
+                    label={`Supprimer l’ajustement ${line.label}`}
                     onClick={() => onRemoveAdjustment(line)}
-                    className="shrink-0 rounded-sm text-ink-faint hover:text-negative focus-visible:outline-2 focus-visible:outline-accent-bright"
-                  >
-                    <Trash2 className="h-3 w-3" aria-hidden />
-                  </button>
+                    className="text-ink-faint hover:text-negative"
+                  />
                 )}
               </span>
               <Amount cents={line.shown} signed />
@@ -234,7 +234,7 @@ const SettlementLines = ({
     ))}
     {carriedOver !== 0 && (
       <li className="flex justify-between gap-2">
-        <span className="text-ink-secondary">Reste des mois précédents</span>
+        <span className="min-w-0 text-ink-secondary">Reste des mois précédents</span>
         <Amount cents={carriedOver} signed />
       </li>
     )}
@@ -256,7 +256,7 @@ const MemberBlock = ({ member, month }: MemberBlockProps) => {
     amount > 0 ? `Le commun verse à ${name}` : amount < 0 ? `${name} verse au commun` : 'Rien à régler';
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line-strong p-4">
+    <div className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 @2xl:rounded-xl @2xl:border @2xl:border-line-strong @2xl:p-4 @2xl:first:pt-4 @2xl:last:pb-4">
       <div className="flex items-start justify-between gap-2">
         <div>
           <Text variant="strong">{name}</Text>
@@ -301,28 +301,29 @@ const MemberBlock = ({ member, month }: MemberBlockProps) => {
           </Text>
         </div>
         {amount !== 0 && (
-          <Button size="sm" variant="primary" icon={Check} onClick={() => setConfirming(true)}>
+          <Button
+            size="sm"
+            variant="primary"
+            icon={Check}
+            onClick={() => setConfirming(true)}
+            className="@max-sm:w-full"
+          >
             Virement fait
           </Button>
         )}
       </div>
       <div className="flex flex-col gap-1">
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="inline-flex items-center gap-1.5 self-start text-xs text-ink-subtle-fixed hover:text-ink-emphasis-soft"
-        >
-          <Plus className="h-3.5 w-3.5" aria-hidden />
+        <TextButton tone="muted" icon={Plus} onClick={() => setAdding(true)} className="self-start text-xs">
           Ajouter une dépense payée par {name}
-        </button>
-        <button
-          type="button"
+        </TextButton>
+        <TextButton
+          tone="muted"
+          icon={Plus}
           onClick={() => setAdjusting(true)}
-          className="inline-flex items-center gap-1.5 self-start text-xs text-ink-subtle-fixed hover:text-ink-emphasis-soft"
+          className="self-start text-xs"
         >
-          <Plus className="h-3.5 w-3.5" aria-hidden />
           Ajouter un ajustement hors compte
-        </button>
+        </TextButton>
       </div>
       {adjusting && <AdjustmentModal member={member} month={month} onClose={() => setAdjusting(false)} />}
       {toRemove?.adjustmentId && (
@@ -372,7 +373,7 @@ const SettlementCard = ({ month }: { month: MonthKey }) => {
       title="Règlement de fin de mois"
       subtitle="Revenus arrivés sur le commun − part de chacun − dépenses à sa charge + dépenses avancées ± ajustements"
     >
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 divide-y divide-line @2xl:grid-cols-2 @2xl:gap-3 @2xl:divide-y-0">
         {membersOf(dataset).map((member) => (
           <MemberBlock key={member.id} member={member} month={month} />
         ))}

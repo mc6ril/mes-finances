@@ -1,4 +1,5 @@
 import { formatEuros } from '@/core/shared/format';
+import Dot from '@/ui/components/atoms/Dot';
 
 type TooltipEntry = {
   name?: string | number;
@@ -33,7 +34,7 @@ const ChartTooltip = ({ active, payload, label, labelFormatter }: ChartTooltipPr
   }
   const heading = labelFormatter ? labelFormatter(String(label ?? '')) : String(label ?? '');
   return (
-    <div className="min-w-[160px] rounded-xl border border-line-field bg-surface-tooltip px-3 py-2 text-xs shadow-lg backdrop-blur-sm">
+    <div className="min-w-40 rounded-xl border border-line-field bg-surface-tooltip px-3 py-2 text-xs shadow-lg backdrop-blur-sm">
       {heading && <div className="mb-1.5 font-semibold text-ink-emphasis">{heading}</div>}
       <ul className="flex flex-col gap-1">
         {payload
@@ -42,7 +43,7 @@ const ChartTooltip = ({ active, payload, label, labelFormatter }: ChartTooltipPr
           .map(({ entry, text }) => (
             <li key={String(entry.dataKey ?? entry.name)} className="flex items-center justify-between gap-4">
               <span className="flex items-center gap-1.5 text-ink-muted">
-                <span className="h-2 w-2 rounded-full" style={{ background: entry.color }} aria-hidden />
+                <Dot color={entry.color} />
                 {entry.name}
               </span>
               <span className="font-medium tabular-nums text-ink-strong">{text}</span>

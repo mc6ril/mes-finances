@@ -32,7 +32,7 @@ export const Modal = ({ title, onClose, children, footer, size = 'md' }: ModalPr
         <Title level={2}>{title}</Title>
         <Button variant="ghost" size="sm" icon={X} onClick={onClose} label="Fermer" />
       </header>
-      <div className="overflow-y-auto px-5 py-4">{children}</div>
+      <div className="@container overflow-y-auto px-5 py-4">{children}</div>
       {footer && (
         <footer className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>
       )}

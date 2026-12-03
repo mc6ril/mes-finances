@@ -63,7 +63,7 @@ const WorkspaceRow = ({ workspace, isActive, onDelete, onSharing }: WorkspaceRow
   };
 
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-xl border border-line px-4 py-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-2 max-sm:rounded-none max-sm:border-0 max-sm:px-0">
+    <li className="flex flex-wrap items-center gap-3 rounded-xl border border-line px-4 py-3 @max-lg:flex-col @max-lg:items-stretch @max-lg:gap-2 @max-lg:rounded-none @max-lg:border-0 @max-lg:px-0">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         {draft === null ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -88,7 +88,7 @@ const WorkspaceRow = ({ workspace, isActive, onDelete, onSharing }: WorkspaceRow
           />
         )}
       </div>
-      <div className="flex items-center gap-1 max-sm:-mr-2 max-sm:justify-end">
+      <div className="flex items-center gap-1 @max-lg:-mr-2 @max-lg:justify-end">
         {!isActive && draft === null && (
           <Button size="sm" onClick={() => void report(store.switchWorkspace(workspace.id))}>
             Ouvrir
@@ -178,7 +178,7 @@ const WorkspacesCard = () => {
       subtitle="Chaque espace est indépendant : comptes, catégories, budgets et réglages propres. Un espace commun peut être partagé avec une seule personne, sur invitation."
     >
       {/* Sur téléphone, de simples traits séparent les espaces : pas d'encadré dans la carte. */}
-      <ul className="flex flex-col gap-2 max-sm:gap-0 max-sm:divide-y max-sm:divide-line">
+      <ul className="flex flex-col gap-2 @max-lg:gap-0 @max-lg:divide-y @max-lg:divide-line">
         {workspaces.map((workspace) => (
           <WorkspaceRow
             key={workspace.id}
@@ -190,7 +190,7 @@ const WorkspacesCard = () => {
         ))}
       </ul>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <div className="w-full sm:w-64">
+        <div className="w-full @lg:w-64">
           <Input
             value={newName}
             onChange={setNewName}
@@ -198,7 +198,7 @@ const WorkspacesCard = () => {
             label="Nom du nouvel espace"
           />
         </div>
-        <div className="w-full sm:w-44">
+        <div className="w-full @lg:w-44">
           <Select
             value={newKind}
             onChange={(kind) => setNewKind(kind as WorkspaceKind)}

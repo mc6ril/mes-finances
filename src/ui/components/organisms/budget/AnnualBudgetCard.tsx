@@ -72,7 +72,7 @@ const AnnualBudgetCard = ({ year }: AnnualBudgetCardProps) => {
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="table-base min-w-[640px]">
+          <table className="table-base min-w-160">
             <thead>
               <tr>
                 <th className="w-[30%]">Catégorie</th>

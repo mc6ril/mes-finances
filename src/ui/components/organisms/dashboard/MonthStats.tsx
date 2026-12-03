@@ -15,7 +15,7 @@ type MonthStatsProps = {
 
 /** Le mois d'un espace perso : résultat, budget, épargne nette, solde. */
 const MonthStats = ({ report, overview, month, hasSavingsAccounts }: MonthStatsProps) => (
-  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
     <StatCard
       label={resultLabel(report.phase)}
       icon={Scale}
@@ -35,7 +35,7 @@ const MonthStats = ({ report, overview, month, hasSavingsAccounts }: MonthStatsP
         icon={PiggyBank}
         value={<Amount cents={report.netSaved} signed />}
         hint="Versé vers tes comptes d’épargne, moins les retraits"
-        accent="text-positive-ink bg-positive-soft"
+        tone="positive"
       />
     )}
     <BalanceCard

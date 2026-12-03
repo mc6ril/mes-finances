@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useAuthAction, useAuthUseCases, useCurrentUser } from '@/hooks/useAuth';
 import Button from '@/ui/components/atoms/Button';
 import Text from '@/ui/components/atoms/Text';
-import { AuthTextButton } from '@/ui/components/molecules/auth/AuthTextButton';
+import TextButton from '@/ui/components/atoms/TextButton';
 import Notice from '@/ui/components/molecules/feedback/Notice';
 import AuthLayout from '@/ui/components/templates/AuthLayout';
 
@@ -45,9 +45,9 @@ const VerifyEmailPage = () => {
       title="Confirme ton adresse"
       subtitle="Une dernière étape pour protéger tes comptes."
       footer={
-        <AuthTextButton onClick={switchAccount} disabled={busy}>
+        <TextButton onClick={switchAccount} disabled={busy}>
           Utiliser un autre compte
-        </AuthTextButton>
+        </TextButton>
       }
     >
       <div className="flex flex-col gap-5">

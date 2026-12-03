@@ -30,7 +30,7 @@ const BalanceChart = ({ points, hasTransactions, isCommon }: BalanceChartProps) 
     <Card
       title="Évolution du solde"
       subtitle={`${isCommon ? 'Compte commun' : 'Compte courant'}, trois derniers mois`}
-      className="lg:col-span-3"
+      className="@4xl:col-span-3"
     >
       {hasTransactions ? (
         <>

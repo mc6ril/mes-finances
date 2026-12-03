@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Text from '@/ui/components/atoms/Text';
 import Title from '@/ui/components/atoms/Title';
+import { SURFACE } from '@/ui/design-system/controls';
 import { cx } from '@/ui/design-system/cx';
 
 type CardProps = {
@@ -13,13 +14,7 @@ type CardProps = {
 };
 
 const Card = ({ children, title, subtitle, action, className, padded = true }: CardProps) => (
-  <section
-    className={cx(
-      'rounded-2xl border border-line-card bg-surface shadow-card dark:shadow-none',
-      padded && 'p-4 sm:p-5',
-      className,
-    )}
-  >
+  <section className={cx(SURFACE, padded && 'p-4 sm:p-5', className)}>
     {(title || action) && (
       <header
         className={cx(

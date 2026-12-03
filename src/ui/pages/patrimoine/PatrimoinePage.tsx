@@ -76,7 +76,7 @@ const PatrimoinePage = () => {
         );
       })}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-2">
         <AllocationCard entries={view.allocation} />
         <ComparisonCard entries={view.comparison} />
       </div>

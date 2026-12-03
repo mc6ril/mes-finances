@@ -27,7 +27,7 @@ type AnnualTableProps = { summary: YearSummary; year: number; today: IsoDate; ki
 const AnnualTable = ({ summary, year, today, kind }: AnnualTableProps) => (
   <Card title="Tableau annuel" subtitle="Catégories en lignes, mois en colonnes" padded={false}>
     <div key={year} className="overflow-x-auto" ref={scrollToMonth(visibleMonthIndex(year, today))}>
-      <table className="table-base min-w-[1100px] text-xs">
+      <table className="table-base min-w-275 text-xs">
         <thead>
           <tr>
             <th className="sticky left-0 bg-surface">Catégorie</th>

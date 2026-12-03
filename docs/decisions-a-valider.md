@@ -3,6 +3,21 @@
 Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas encore comme règles générales.
 À relire dans une conversation dédiée : garder (passe dans [decisions.md](decisions.md)), reformuler ou jeter, puis retirer d'ici.
 
+## Style et responsive (2026-12-03)
+
+- Unités en rem (texte, espacements, largeurs) ; px seulement pour bordures, ombres et valeurs passées au JavaScript (graphiques).
+  Pourquoi : le rem suit la taille de police choisie dans le navigateur ; le px la fige.
+- Toute grille déclare ses colonnes dès la plus petite taille (`grid-cols-1`, jamais une colonne implicite).
+  Pourquoi : une colonne implicite s'élargit au texte qui ne passe pas à la ligne (libellé tronqué, montant) et pousse la carte hors de l'écran.
+- Seuils d'écran (`sm:`, `lg:`) réservés au cadre : menu, en-tête, fenêtres, marges de page et tailles de texte. La disposition d'une carte, d'une page ou d'une fenêtre (colonnes, sens, largeurs) suit la place disponible : container queries (`@md:`), conteneurs posés par `main`, `Card` et `Modal`.
+  Pourquoi : une même carte n'a pas la même largeur selon la page ; réglée sur l'écran, il fallait la corriger page par page.
+- Liste de cartes semblables : colonnes automatiques (`grid-fit-*` s'étire, `grid-fill-*` garde la taille), pas un nombre de colonnes par seuil.
+  Pourquoi : un seul objectif occupait une demi-colonne et laissait l'autre vide.
+- Pas de coupure silencieuse du débordement (`overflow-x-clip` retiré du cadre) ; un tableau large défile dans sa carte.
+  Pourquoi : la coupure masquait le bug (montants et boutons tronqués sur téléphone) au lieu de le montrer.
+- Design system d'abord : un élément d'interface vient de `atoms/` ou `molecules/` ; un motif répété trois fois y entre. Pas de bouton, carte, pastille ou lien refait à la main dans un organisme.
+  Pourquoi : chaque copie dérive (taille, couleur, focus) ; un seul endroit à corriger.
+
 ## Tableau de bord perso (2026-12-01)
 
 - Le tableau de bord suit le mois choisi et répond à une question : comment se passe (ou s'est terminé) ce mois. Quatre cartes : résultat, écart au budget mensuel, épargne nette, solde. Le patrimoine reste sur sa page.

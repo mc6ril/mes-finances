@@ -5,6 +5,7 @@ import { monthLabel } from '@/core/shared/format';
 import type { MonthKey } from '@/core/shared/model';
 import { useChartTheme } from '@/hooks/useTheme';
 import Amount from '@/ui/components/atoms/Amount';
+import Dot from '@/ui/components/atoms/Dot';
 import Text from '@/ui/components/atoms/Text';
 import Card from '@/ui/components/molecules/cards/Card';
 import { sliceColor } from '@/ui/components/molecules/charts/axis';
@@ -17,7 +18,7 @@ type SpendingPieProps = { slices: SpendingSlice[]; month: MonthKey };
 const SpendingPie = ({ slices, month }: SpendingPieProps) => {
   const { series, ink } = useChartTheme();
   return (
-    <Card title="Répartition des dépenses" subtitle={monthLabel(month)} className="lg:col-span-2">
+    <Card title="Répartition des dépenses" subtitle={monthLabel(month)} className="@4xl:col-span-2">
       {slices.length === 0 ? (
         <EmptyState
           icon={Gauge}
@@ -25,7 +26,7 @@ const SpendingPie = ({ slices, month }: SpendingPieProps) => {
           description="Les dépenses catégorisées apparaîtront ici."
         />
       ) : (
-        <div className="flex flex-col items-center gap-4 sm:flex-row lg:flex-col xl:flex-row">
+        <div className="flex flex-col items-center gap-4 @md:flex-row">
           <div className="h-44 w-44 shrink-0">
             <ResponsiveContainer>
               <PieChart>
@@ -51,11 +52,7 @@ const SpendingPie = ({ slices, month }: SpendingPieProps) => {
             {slices.map((slice, index) => (
               <li key={slice.id} className="flex items-center justify-between gap-3 text-sm">
                 <span className="flex min-w-0 items-center gap-2">
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ background: sliceColor(slice.id, series[index]) }}
-                    aria-hidden
-                  />
+                  <Dot color={sliceColor(slice.id, series[index])} size="md" />
                   <Text as="span" className="truncate">
                     {slice.name}
                   </Text>

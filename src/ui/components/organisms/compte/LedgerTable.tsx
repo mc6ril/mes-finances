@@ -72,7 +72,7 @@ const LedgerRow = memo(
       <td className="whitespace-nowrap">
         <RowDate row={row} />
       </td>
-      <td className="max-w-[260px]">
+      <td className="max-w-65">
         <Text className="truncate font-medium" title={row.label}>
           {row.label}
         </Text>
@@ -154,7 +154,7 @@ const LedgerTable = ({
   onDelete,
 }: LedgerTableProps) => (
   <div className="overflow-x-auto">
-    <table className="table-base min-w-[860px]">
+    <table className="table-base min-w-215">
       <thead>
         <tr>
           <th className="w-10">

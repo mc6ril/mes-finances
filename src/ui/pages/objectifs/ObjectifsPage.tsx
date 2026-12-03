@@ -41,7 +41,7 @@ const ObjectifsPage = () => {
           }
         />
       ) : (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid grid-fit-144 gap-4">
           {dataset.goals.map((goal) => {
             const Card = isRegularInvesting(goal) ? RegularGoalCard : GoalCard;
             return (

@@ -64,7 +64,7 @@ const BudgetGroupTable = ({ group, lines, month }: BudgetGroupTableProps) => {
       }
     >
       <div className="overflow-x-auto">
-        <table className="table-base min-w-[640px]">
+        <table className="table-base min-w-160">
           <thead>
             <tr>
               <th className="w-[34%]">Catégorie</th>

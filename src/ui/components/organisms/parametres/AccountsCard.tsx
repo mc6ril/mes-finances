@@ -36,7 +36,7 @@ const AccountRow = ({ account, isMain, stacked }: AccountRowProps) => {
       onChange={setName}
       onBlur={commit}
       label="Nom du compte"
-      className={stacked ? 'h-9' : 'h-9 min-w-[160px]'}
+      className={stacked ? 'h-9' : 'h-9 min-w-40'}
     />
   );
   const balanceField = (
@@ -144,7 +144,7 @@ const AccountsCard = () => {
         </ul>
       ) : (
         <div className="overflow-x-auto">
-          <table className="table-base min-w-[620px]">
+          <table className="table-base min-w-155">
             <thead>
               <tr>
                 <th>Nom</th>
@@ -174,7 +174,7 @@ const AccountsCard = () => {
           onChange={(mainAccountId) =>
             void report(finance.updateSettings({ mainAccountId }, 'Compte principal modifié'))
           }
-          className="w-56 max-sm:w-full"
+          className="w-full @lg:w-56"
           label="Compte principal"
           options={currentAccounts
             .filter((account) => !account.archived)

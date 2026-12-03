@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { cx } from '@/ui/design-system/cx';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
-type ButtonSize = 'sm' | 'md';
+type ButtonSize = 'xs' | 'sm' | 'md';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-accent text-inverse hover:bg-accent-hover shadow-xs disabled:bg-accent/50',
@@ -13,6 +13,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const SIZES: Record<ButtonSize, string> = {
+  xs: 'h-6 px-1.5 text-xs gap-1 rounded-md',
   sm: 'h-8 px-2.5 text-xs gap-1.5',
   md: 'h-10 px-3.5 text-sm gap-2',
 };
@@ -42,7 +43,7 @@ const Button = ({
   label,
   loading = false,
 }: ButtonProps) => {
-  const iconClass = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
+  const iconClass = { xs: 'size-3', sm: 'size-3.5', md: 'size-4' }[size];
   return (
     <button
       type={type}

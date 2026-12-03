@@ -166,13 +166,13 @@ const TransactionModal = ({
       }
     >
       <form
-        className="grid gap-4 sm:grid-cols-2"
+        className="grid grid-cols-1 gap-4 @md:grid-cols-2"
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
         }}
       >
-        <Field label="Type" className="sm:col-span-2">
+        <Field label="Type" className="@md:col-span-2">
           <Select
             value={choice}
             onChange={(value) => selectType(value as TypeChoice)}
@@ -192,7 +192,7 @@ const TransactionModal = ({
             autoFocus
           />
         </Field>
-        <Field label="Libellé" error={fieldError('label')} className="sm:col-span-2">
+        <Field label="Libellé" error={fieldError('label')} className="@md:col-span-2">
           <Input
             value={form.label}
             onChange={(label) => update({ label })}
@@ -282,7 +282,7 @@ const TransactionModal = ({
         >
           <Input type="date" value={form.debitDate} onChange={(debitDate) => update({ debitDate })} />
         </Field>
-        <Field label="Commentaire (facultatif)" className="sm:col-span-2">
+        <Field label="Commentaire (facultatif)" className="@md:col-span-2">
           <Textarea value={form.comment} onChange={(comment) => update({ comment })} />
         </Field>
         <button type="submit" className="hidden" aria-hidden />
