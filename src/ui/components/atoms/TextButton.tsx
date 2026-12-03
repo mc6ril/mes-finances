@@ -17,6 +17,8 @@ type TextButtonProps = {
   tone?: TextButtonTone;
   icon?: LucideIcon;
   disabled?: boolean;
+  /** Bouton qui ouvre ou replie un contenu : son état, pour les lecteurs d'écran. */
+  expanded?: boolean;
   className?: string;
 };
 
@@ -27,12 +29,14 @@ const TextButton = ({
   tone = 'accent',
   icon: Icon,
   disabled,
+  expanded,
   className,
 }: TextButtonProps) => (
   <button
     type="button"
     onClick={onClick}
     disabled={disabled}
+    aria-expanded={expanded}
     className={cx('inline-flex items-center gap-1.5 text-left', TONES[tone], className)}
   >
     {Icon && <Icon className="size-3.5 shrink-0" aria-hidden />}

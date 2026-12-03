@@ -3,12 +3,15 @@ import { type AnnualLine, annualLines } from '@/core/budget/budget';
 import { yearBudgetOf, yearBudgetOriginOf } from '@/core/budget/overview';
 import type { Cents, WorkspaceKind } from '@/core/shared/model';
 import { useDataset, useFinanceUseCases } from '@/hooks/useFinance';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { useReport } from '@/hooks/useReport';
 import Amount from '@/ui/components/atoms/Amount';
 import Badge from '@/ui/components/atoms/Badge';
 import ProgressBar from '@/ui/components/atoms/ProgressBar';
 import Text from '@/ui/components/atoms/Text';
 import Card from '@/ui/components/molecules/cards/Card';
+import DescriptionList from '@/ui/components/molecules/DescriptionList';
+import ExpandableItem from '@/ui/components/molecules/ExpandableItem';
 import EmptyState from '@/ui/components/molecules/feedback/EmptyState';
 import MoneyInput from '@/ui/components/molecules/form/MoneyInput';
 import { groupLabel } from '@/ui/constants';
@@ -27,6 +30,71 @@ const Remaining = ({ line }: RemainingProps) => {
   return <Amount cents={line.remaining} signed colored />;
 };
 
+type AnnualListProps = {
+  lines: AnnualLine[];
+  yearKey: string;
+  onPlan: (line: AnnualLine, cents: Cents) => void;
+};
+
+/** Téléphone : le reste et la progression ; le budget de l'année et la provision à l'ouverture. */
+const AnnualList = ({ lines, yearKey, onPlan }: AnnualListProps) => (
+  <ul className="divide-y divide-line px-4">
+    {lines.map((line) => {
+      const badge = STATUS_BADGE[line.status];
+      return (
+        <ExpandableItem
+          key={line.categoryId}
+          summary={
+            <>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <Text as="span" className="font-medium">
+                    {line.name}
+                  </Text>
+                  {badge && <Badge tone={badge.tone}>{badge.label}</Badge>}
+                </span>
+                <Text as="span" variant="small" className="shrink-0">
+                  reste <Remaining line={line} />
+                </Text>
+              </div>
+              <ProgressBar
+                value={line.progress}
+                tone={STATUS_TONE[line.status]}
+                label={`Progression ${line.name}`}
+                className="mt-2"
+              />
+              <Text variant="small" className="mt-1">
+                <Amount cents={line.actual} /> sur <Amount cents={line.planned} />
+              </Text>
+            </>
+          }
+        >
+          <DescriptionList
+            items={[
+              {
+                label: 'Budget de l’année',
+                value: (
+                  <MoneyInput
+                    key={`${yearKey}-${line.categoryId}-${line.planned}`}
+                    cents={line.planned}
+                    label={`Budget annuel ${line.name}`}
+                    onCommit={(cents: Cents) => onPlan(line, cents)}
+                    className="ml-auto w-28"
+                  />
+                ),
+              },
+              ...(line.upcoming > 0
+                ? [{ label: 'À venir', value: <Amount cents={line.upcoming} signed /> }]
+                : []),
+              { label: 'Provision / mois', value: <Amount cents={line.monthlyProvision} /> },
+            ]}
+          />
+        </ExpandableItem>
+      );
+    })}
+  </ul>
+);
+
 const annualSubtitle = (origin: string | null, kind: WorkspaceKind): string => {
   const base = `Dépenses ponctuelles suivies sur l’année, hors du budget mensuel des ${groupLabel('plaisir', kind).toLowerCase()}`;
   if (origin) {
@@ -41,6 +109,7 @@ const AnnualBudgetCard = ({ year }: AnnualBudgetCardProps) => {
   const dataset = useDataset();
   const finance = useFinanceUseCases();
   const report = useReport();
+  const isMobile = useIsMobile();
   const yearKey = String(year);
   const lines = annualLines({
     yearBudget: yearBudgetOf(dataset, yearKey),
@@ -70,6 +139,14 @@ const AnnualBudgetCard = ({ year }: AnnualBudgetCardProps) => {
             description="Dans Paramètres → Catégories et règles, passe une catégorie en « Annuel » pour la suivre sur l’année."
           />
         </div>
+      ) : isMobile ? (
+        <AnnualList
+          lines={lines}
+          yearKey={yearKey}
+          onPlan={(line, cents) =>
+            void report(finance.setYearBudgetLine(yearKey, line.categoryId, cents, line.name))
+          }
+        />
       ) : (
         <div className="overflow-x-auto">
           <table className="table-base min-w-160">

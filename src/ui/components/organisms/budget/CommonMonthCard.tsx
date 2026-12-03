@@ -5,6 +5,7 @@ import { formatDateFr, formatEuros, formatRate, rateInput } from '@/core/shared/
 import type { Cents, MonthKey } from '@/core/shared/model';
 import { parsePercent } from '@/core/shared/money';
 import { useCommonMonth } from '@/hooks/commun/useCommonMonth';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import Amount from '@/ui/components/atoms/Amount';
 import Badge from '@/ui/components/atoms/Badge';
 import Button from '@/ui/components/atoms/Button';
@@ -16,14 +17,15 @@ import Text from '@/ui/components/atoms/Text';
 import TextButton from '@/ui/components/atoms/TextButton';
 import Title from '@/ui/components/atoms/Title';
 import Card from '@/ui/components/molecules/cards/Card';
+import Disclosure from '@/ui/components/molecules/Disclosure';
 import MoneyInput from '@/ui/components/molecules/form/MoneyInput';
 import { cx } from '@/ui/design-system/cx';
 import { MEMBER_COLORS, NEUTRAL_MARK } from '@/ui/design-system/tokens';
 
-type RatePercentProps = { rate: number; onCommit: (rate: number) => void; label: string };
+type RatePercentProps = { rate: number; onCommit: (rate: number) => void; label: string; className?: string };
 
 /** Pourcentage saisi en clair (« 10 » ou « 12,5 »), validé à la sortie du champ. */
-const RatePercent = ({ rate, onCommit, label }: RatePercentProps) => {
+const RatePercent = ({ rate, onCommit, label, className }: RatePercentProps) => {
   const initial = rateInput(rate);
   const [text, setText] = useState(initial);
   const commit = () => {
@@ -39,7 +41,7 @@ const RatePercent = ({ rate, onCommit, label }: RatePercentProps) => {
     }
   };
   return (
-    <span className="relative inline-block w-18">
+    <span className={cx('relative inline-block w-18', className)}>
       <Input
         value={text}
         onChange={setText}
@@ -176,6 +178,7 @@ const Divider = () => <div className="my-2 border-t border-line-faint" />;
 /** Le mois du compte commun : enveloppe et épargne à gauche, récapitulatif du calcul à droite. */
 const CommonMonthCard = ({ month }: { month: MonthKey }) => {
   const common = useCommonMonth(month);
+  const isMobile = useIsMobile();
   const { entry, summary, members, savingsRates, savingsAccounts, payerName, nameOf, accountOf } = common;
   const rate = common.contributionRate;
   const shareOf = (memberId: string): string | undefined => {
@@ -185,6 +188,38 @@ const CommonMonthCard = ({ month }: { month: MonthKey }) => {
       : `${formatRate(share)} · part ${formatEuros(summary.contributions[memberId] ?? 0)}`;
   };
   const positive = summary.balance >= 0;
+  const calculation = (
+    <>
+      <Divider />
+      <RecapLine label="Enveloppe commune" amount={summary.envelope} strong />
+      <RecapLine label="Report du mois précédent" amount={summary.carriedOver} sign="+" />
+      <RecapLine label="Autres entrées" amount={summary.inflows} sign="+" />
+      {summary.withdrawals > 0 && (
+        <RecapLine label="Retraits d’épargne" amount={summary.withdrawals} sign="+" />
+      )}
+      <RecapLine label="Épargne" amount={summary.totalSaved} sign="−" />
+      <Divider />
+      <RecapLine label="Disponible" amount={summary.available} strong />
+      <RecapLine label="Dépenses du mois" amount={summary.expenses} sign="−" />
+    </>
+  );
+  const remainder = (
+    <div
+      className={cx(
+        'mt-4 flex items-baseline justify-between rounded-xl px-4 py-3',
+        positive ? 'bg-positive-soft text-positive-ink-deep' : 'bg-warning-soft text-warning-ink-deeper',
+      )}
+    >
+      <span className="text-sm font-medium">Reste du mois</span>
+      <Amount cents={summary.balance} className="text-base font-semibold" />
+    </div>
+  );
+  const footnote = (
+    <Text variant="small" className="mt-3 leading-relaxed">
+      Salaire versé sur le commun : opérations de type Revenu. Salaire versé ailleurs : saisi ici, repris le
+      mois suivant. Le reste est reporté sur le mois suivant.
+    </Text>
+  );
 
   return (
     <Card padded={false} title="Le mois du commun" subtitle="Enveloppe, épargne et reste du mois">
@@ -252,9 +287,10 @@ const CommonMonthCard = ({ month }: { month: MonthKey }) => {
                         accountName={account?.name}
                         onRename={(label) => common.renameRate(index, label)}
                       />
-                      {/* Passe sous le nom quand la carte est étroite, aligné à droite. */}
-                      <span className="ml-auto flex items-center gap-3">
+                      {/* Carte étroite : sous le nom, le champ prend la place libre. */}
+                      <span className="flex w-full items-center gap-3 @lg:ml-auto @lg:w-auto">
                         <RatePercent
+                          className="flex-1 @lg:w-18 @lg:flex-none"
                           key={`${month}-${line.accountId}-${line.rate}`}
                           rate={line.rate}
                           label={`Pourcentage pour ${name}`}
@@ -329,6 +365,7 @@ const CommonMonthCard = ({ month }: { month: MonthKey }) => {
 
         <aside className="rounded-b-2xl border-t border-line bg-surface-row px-4 py-6 sm:px-5 @3xl:rounded-bl-none @3xl:border-l @3xl:border-t-0">
           <Heading icon={ReceiptText} tone="neutral" title="Récapitulatif" />
+          {/* Revenus à saisir chaque mois : toujours visibles. */}
           <div className="mt-4">
             {members.map((member, index) =>
               member.salaryOnCommon ? (
@@ -358,33 +395,14 @@ const CommonMonthCard = ({ month }: { month: MonthKey }) => {
                 />
               ),
             )}
-            <Divider />
-            <RecapLine label="Enveloppe commune" amount={summary.envelope} strong />
-            <RecapLine label="Report du mois précédent" amount={summary.carriedOver} sign="+" />
-            <RecapLine label="Autres entrées" amount={summary.inflows} sign="+" />
-            {summary.withdrawals > 0 && (
-              <RecapLine label="Retraits d’épargne" amount={summary.withdrawals} sign="+" />
-            )}
-            <RecapLine label="Épargne" amount={summary.totalSaved} sign="−" />
-            <Divider />
-            <RecapLine label="Disponible" amount={summary.available} strong />
-            <RecapLine label="Dépenses du mois" amount={summary.expenses} sign="−" />
+            {!isMobile && calculation}
           </div>
-          <div
-            className={cx(
-              'mt-4 flex items-baseline justify-between rounded-xl px-4 py-3',
-              positive
-                ? 'bg-positive-soft text-positive-ink-deep'
-                : 'bg-warning-soft text-warning-ink-deeper',
-            )}
-          >
-            <span className="text-sm font-medium">Reste du mois</span>
-            <Amount cents={summary.balance} className="text-base font-semibold" />
-          </div>
-          <Text variant="small" className="mt-3 leading-relaxed">
-            Salaire versé sur le commun : opérations de type Revenu. Salaire versé ailleurs : saisi ici,
-            repris le mois suivant. Le reste est reporté sur le mois suivant.
-          </Text>
+          {remainder}
+          {/* Téléphone : le reste d'abord, le calcul au toucher. */}
+          <Disclosure enabled={isMobile} className="mt-3">
+            {isMobile && calculation}
+            {footnote}
+          </Disclosure>
         </aside>
       </div>
     </Card>
