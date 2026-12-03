@@ -108,7 +108,7 @@ const AccountModal = ({ account: initial, months, endDate, onClose }: AccountMod
           Modifier le compte
         </Button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 @lg:grid-cols-4">
         <Summary label="Valeur" value={<Amount cents={position.value} />} />
         <Summary label="Versé net" value={<Amount cents={position.contributions} />} />
         <Summary
@@ -172,7 +172,7 @@ const AccountModal = ({ account: initial, months, endDate, onClose }: AccountMod
             />
           )}
         </div>
-        <div className="grid gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 @lg:grid-cols-4">
           <Field label="Date">
             <Input type="date" value={form.date} onChange={(date) => form.change({ date })} />
           </Field>
@@ -201,7 +201,7 @@ const AccountModal = ({ account: initial, months, endDate, onClose }: AccountMod
           {form.formKind === 'movement' &&
             form.kind === 'retrait' &&
             tracksWithdrawalRecipient(dataset, account) && (
-              <Field label="Arrivé sur" hint={RECIPIENT_HINT} className="sm:col-span-2">
+              <Field label="Arrivé sur" hint={RECIPIENT_HINT} className="@lg:col-span-2">
                 <Select
                   value={form.receivedBy}
                   onChange={(receivedBy) => form.change({ receivedBy })}

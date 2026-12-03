@@ -4,8 +4,11 @@ import { formatDateFr } from '@/core/shared/format';
 import type { Account } from '@/core/shared/model';
 import Amount from '@/ui/components/atoms/Amount';
 import Badge from '@/ui/components/atoms/Badge';
+import Dot from '@/ui/components/atoms/Dot';
 import Text from '@/ui/components/atoms/Text';
 import { ACCOUNT_KIND_LABELS } from '@/ui/constants';
+import { SURFACE } from '@/ui/design-system/controls';
+import { cx } from '@/ui/design-system/cx';
 
 type SavingsAccountCardProps = {
   account: Account;
@@ -19,11 +22,14 @@ const SavingsAccountCard = ({ account, position, color, onOpen }: SavingsAccount
   <button
     type="button"
     onClick={onOpen}
-    className="group flex flex-col gap-3 rounded-2xl border border-line-card bg-surface p-4 text-left shadow-card transition hover:border-accent-line-soft"
+    className={cx(
+      SURFACE,
+      'group flex flex-col gap-3 p-4 text-left transition hover:border-accent-line-soft',
+    )}
   >
     <div className="flex items-start justify-between gap-2">
       <div className="flex items-center gap-2">
-        <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} aria-hidden />
+        <Dot color={color} size="md" />
         <Text variant="strong">{account.name}</Text>
       </div>
       <ChevronRight

@@ -21,9 +21,15 @@ const AccountCard = () => {
   return (
     <Card title="Mon compte">
       <div className="divide-y divide-line">
-        <SettingRow label={userLabel(user)} hint={user.email ?? undefined}>
-          {methods && <Badge>{methods}</Badge>}
-        </SettingRow>
+        <SettingRow
+          label={userLabel(user)}
+          hint={
+            <span className="flex flex-wrap items-center gap-2">
+              {user.email}
+              {methods && <Badge>{methods}</Badge>}
+            </span>
+          }
+        />
         <SettingRow label="Déconnexion" hint="Tu devras te reconnecter pour accéder à tes comptes.">
           <Button icon={LogOut} onClick={() => void report(auth.signOut())}>
             Se déconnecter

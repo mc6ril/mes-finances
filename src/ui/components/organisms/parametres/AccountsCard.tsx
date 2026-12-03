@@ -13,6 +13,7 @@ import { Input } from '@/ui/components/atoms/form/Input';
 import { Select } from '@/ui/components/atoms/form/Select';
 import Text from '@/ui/components/atoms/Text';
 import Card from '@/ui/components/molecules/cards/Card';
+import { Field } from '@/ui/components/molecules/form/Field';
 import MoneyInput from '@/ui/components/molecules/form/MoneyInput';
 
 type AccountRowProps = { account: Account; isMain: boolean; stacked: boolean };
@@ -36,7 +37,7 @@ const AccountRow = ({ account, isMain, stacked }: AccountRowProps) => {
       onChange={setName}
       onBlur={commit}
       label="Nom du compte"
-      className={stacked ? 'h-9' : 'h-9 min-w-[160px]'}
+      className={stacked ? 'h-9' : 'h-9 min-w-40'}
     />
   );
   const balanceField = (
@@ -83,21 +84,15 @@ const AccountRow = ({ account, isMain, stacked }: AccountRowProps) => {
 
   if (stacked) {
     return (
-      <li className={account.archived ? 'flex flex-col gap-2 py-4 opacity-50' : 'flex flex-col gap-2 py-4'}>
+      <li className={account.archived ? 'flex flex-col gap-3 py-4 opacity-50' : 'flex flex-col gap-3 py-4'}>
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">{nameField}</div>
           {badges}
           <div className="-mr-2">{archiveButton}</div>
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          <div className="flex min-w-0 flex-col gap-1">
-            <Text variant="small">Solde de départ</Text>
-            {balanceField}
-          </div>
-          <div className="flex min-w-0 flex-col gap-1">
-            <Text variant="small">À la date du</Text>
-            {dateField}
-          </div>
+        <div className="grid grid-cols-1 gap-3">
+          <Field label="Solde de départ">{balanceField}</Field>
+          <Field label="À la date du">{dateField}</Field>
         </div>
       </li>
     );
@@ -144,7 +139,7 @@ const AccountsCard = () => {
         </ul>
       ) : (
         <div className="overflow-x-auto">
-          <table className="table-base min-w-[620px]">
+          <table className="table-base min-w-155">
             <thead>
               <tr>
                 <th>Nom</th>
@@ -174,7 +169,7 @@ const AccountsCard = () => {
           onChange={(mainAccountId) =>
             void report(finance.updateSettings({ mainAccountId }, 'Compte principal modifié'))
           }
-          className="w-56 max-sm:w-full"
+          className="w-full @lg:w-56"
           label="Compte principal"
           options={currentAccounts
             .filter((account) => !account.archived)

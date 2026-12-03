@@ -12,6 +12,16 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 - Trois couches : règles métier dans `core/`, état d'écran en fonctions pures dans `hooks/<domaine>/`, texte affiché dans `ui/labels/<domaine>/`. Le choix des mots relève de l'interface ; chaque couche se teste seule.
 - Fonctions de texte nommées d'après ce qu'elles renvoient (`…Label`, `…Message`), pas « mapper ». « Mapper » désigne une conversion de données.
 
+## Interface
+
+- Unités en rem ; px seulement pour bordures, ombres et valeurs passées au JavaScript. Le rem suit la police choisie dans le navigateur.
+- Toute grille déclare ses colonnes dès la plus petite taille (`grid-cols-1`). Une colonne implicite s'élargit au texte qui ne passe pas à la ligne et pousse la carte hors de l'écran.
+- Seuils d'écran (`sm:`, `lg:`) réservés au cadre (menu, en-tête, fenêtres, marges, tailles de texte) ; la disposition d'une page, carte ou fenêtre suit sa place par container queries (`main`, `Card`, `Modal`). Une même carte change de largeur selon la page.
+- Liste de cartes semblables en colonnes automatiques (`grid-fit-*`, `grid-fill-*`). Un nombre de colonnes par seuil laissait des colonnes vides.
+- Pas de coupure silencieuse du débordement ; un tableau large défile dans sa carte. La coupure masquait les bugs.
+- Téléphone : la réponse d'abord, le calcul au toucher (ligne de budget qui s'ouvre, « Voir le détail » au commun) ; les champs du mois restent visibles, l'ordinateur montre tout. Sur petit écran on cherche ce qui reste, pas le calcul.
+- Design system d'abord : tout élément d'interface vient de `atoms/` ou `molecules/` ; un motif répété trois fois y entre. Chaque copie dérive ; un seul endroit à corriger.
+
 ## Calculs
 
 - Montants en centimes entiers. Pas d'erreur d'arrondi.

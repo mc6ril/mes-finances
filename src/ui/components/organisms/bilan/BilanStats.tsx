@@ -38,7 +38,7 @@ type BilanStatsProps = { summary: YearSummary; evolution: PatrimoineEvolution | 
 
 /** Les six indicateurs de l'année : revenus, dépenses, charges, plaisir, épargne et patrimoine. */
 const BilanStats = ({ summary, evolution, kind }: BilanStatsProps) => (
-  <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+  <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-3">
     <StatCard
       label="Total des revenus"
       icon={Wallet}
@@ -73,14 +73,14 @@ const BilanStats = ({ summary, evolution, kind }: BilanStatsProps) => (
         </>
       }
       info={`Catégories du groupe ${groupLabel('plaisir', kind)} : les dépenses mensuelles (restaurants, shopping, loisirs…) et les budgets annuels comme les voyages, les cadeaux et les dépenses exceptionnelles.`}
-      accent="text-plaisir-ink bg-plaisir-soft"
+      tone="plaisir"
     />
     <StatCard
       label="Versements d’épargne"
       icon={PiggyBank}
       value={<Amount cents={summary.totals.epargne} rounded />}
       info="Virements du compte courant vers tes comptes d’épargne et placements, plus les versements saisis directement dans Épargne et patrimoine (sans double comptage)."
-      accent="text-positive-ink bg-positive-soft"
+      tone="positive"
     />
     <StatCard
       label="Évolution du patrimoine"
@@ -88,7 +88,7 @@ const BilanStats = ({ summary, evolution, kind }: BilanStatsProps) => (
       value={<EvolutionValue evolution={evolution} />}
       hint={<EvolutionHint evolution={evolution} />}
       info="Variation de ton patrimoine personnel sur la période. Versements nets : argent ajouté moins argent retiré. Performance : le reste (intérêts, plus ou moins-values, frais)."
-      accent="text-insight-ink bg-insight-soft"
+      tone="insight"
     />
   </div>
 );

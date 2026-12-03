@@ -37,7 +37,7 @@ const JointAccountCard = ({ account, position }: JointAccountCardProps) => {
       subtitle="Compte commun : affiché à part de ton patrimoine personnel"
       action={<Users className="h-4 w-4 text-ink-faint" aria-hidden />}
     >
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 @md:grid-cols-3">
         <div>
           <Text variant="label">Solde total du compte</Text>
           <div className="mt-1 text-xl font-semibold">

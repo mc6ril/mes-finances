@@ -13,7 +13,7 @@ type PatrimoineStatsProps = {
 
 /** Chiffres clés : patrimoine personnel, performance constatée et évolution sur la période. */
 const PatrimoineStats = ({ snapshot, hasJointAccount, change }: PatrimoineStatsProps) => (
-  <div className="grid gap-3 sm:grid-cols-3">
+  <div className="grid grid-cols-1 gap-3 @xl:grid-cols-3">
     <StatCard
       label="Patrimoine personnel"
       icon={Landmark}
@@ -25,7 +25,7 @@ const PatrimoineStats = ({ snapshot, hasJointAccount, change }: PatrimoineStatsP
       icon={Landmark}
       value={<Amount cents={snapshot.personalTotal - snapshot.contributions} signed colored rounded />}
       hint="Intérêts + plus-values − frais"
-      accent="text-positive-ink bg-positive-soft"
+      tone="positive"
     />
     <StatCard
       label="Évolution sur la période"
@@ -36,7 +36,7 @@ const PatrimoineStats = ({ snapshot, hasJointAccount, change }: PatrimoineStatsP
           dont argent ajouté ou retiré <Amount cents={change.verse} signed rounded />
         </>
       }
-      accent="text-warning-ink bg-warning-soft"
+      tone="warning"
     />
   </div>
 );

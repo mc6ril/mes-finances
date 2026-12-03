@@ -33,7 +33,7 @@ const BilanPage = () => {
         description={`${summary.monthsWithData} mois renseigné${summary.monthsWithData > 1 ? 's' : ''}`}
       />
       <BilanStats summary={summary} evolution={evolution} kind={kind} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-2">
         <IncomeExpenseChart monthly={monthly} />
         <SavingsChart monthly={monthly} />
         <PlaisirBudgetChart monthly={monthly} respected={summary.plaisirBudgetRespected} kind={kind} />

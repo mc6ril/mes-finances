@@ -18,7 +18,7 @@ const PatrimoineChart = ({ points, evolution, today }: PatrimoineChartProps) => 
   const { series, ink } = useChartTheme();
   return (
     <Card title="Évolution du patrimoine" subtitle={patrimoineSubtitle(evolution)}>
-      <div className="h-[280px]">
+      <div className="h-70">
         <ResponsiveContainer>
           <LineChart data={points} margin={{ left: 4, right: 8, top: 4 }}>
             <CartesianGrid stroke={ink.grid} vertical={false} />

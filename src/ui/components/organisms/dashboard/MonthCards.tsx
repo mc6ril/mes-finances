@@ -34,7 +34,7 @@ export const BudgetGapCard = ({ phase, monthlySpent, monthlyBudget, annualSpent 
           )}
         </>
       }
-      accent="text-plaisir-ink bg-plaisir-soft"
+      tone="plaisir"
     />
   );
 };

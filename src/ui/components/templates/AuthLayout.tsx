@@ -42,10 +42,10 @@ const BrandPanel = () => (
     <Brand inverted className="px-0" />
     <div className="relative mt-auto mb-auto flex max-w-md flex-col gap-8">
       <div className="flex flex-col gap-3">
-        <h2 className="text-3xl font-semibold tracking-tight">Les finances du foyer, à deux.</h2>
-        <p className="text-sm text-inverse/75">
+        <Title className="text-3xl tracking-tight text-inverse">Les finances du foyer, à deux.</Title>
+        <Text className="text-inverse/75">
           Retrouvez vos comptes sur chacun de vos appareils et suivez ensemble le budget commun.
-        </p>
+        </Text>
       </div>
       <ul className="flex flex-col gap-4">
         {HIGHLIGHTS.map(({ icon: Icon, title, text }) => (
@@ -54,14 +54,18 @@ const BrandPanel = () => (
               <Icon className="h-4 w-4" aria-hidden />
             </span>
             <div>
-              <p className="text-sm font-semibold">{title}</p>
-              <p className="text-sm text-inverse/70">{text}</p>
+              <Text variant="strong" className="text-inverse">
+                {title}
+              </Text>
+              <Text className="text-inverse/70">{text}</Text>
             </div>
           </li>
         ))}
       </ul>
     </div>
-    <p className="relative text-caption text-inverse/60">Version {APP_VERSION}</p>
+    <Text variant="caption" className="relative text-inverse/60">
+      Version {APP_VERSION}
+    </Text>
     <Curve />
   </aside>
 );

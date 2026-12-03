@@ -115,7 +115,7 @@ const ImportModal = ({ accountId, onClose }: ImportModalProps) => {
           <Checkbox checked={hasHeader} onChange={setHasHeader}>
             La première ligne contient les en-têtes
           </Checkbox>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 @md:grid-cols-3">
             {MAPPING_FIELDS.map((field) => (
               <Field key={field.key} label={`${field.label}${field.required ? ' *' : ''}`}>
                 <Select
@@ -177,12 +177,12 @@ const ImportModal = ({ accountId, onClose }: ImportModalProps) => {
           <Field
             label="Date de débit (facultatif)"
             hint="Relevé de carte à débit différé : le solde bouge ce jour-là, le budget garde la date d’achat."
-            className="sm:max-w-xs"
+            className="@md:max-w-xs"
           >
             <Input type="date" value={state.debitDate} onChange={setDebitDate} />
           </Field>
           <div className="max-h-[50vh] overflow-auto rounded-xl border border-line">
-            <table className="table-base min-w-[720px]">
+            <table className="table-base min-w-180">
               <thead>
                 <tr>
                   <th className="w-10">Import</th>
@@ -204,7 +204,7 @@ const ImportModal = ({ accountId, onClose }: ImportModalProps) => {
                     </td>
                     <td className="whitespace-nowrap">{formatDateFr(row.draft.date)}</td>
                     <td>
-                      <Text className="max-w-[260px] truncate">{row.draft.label}</Text>
+                      <Text className="max-w-65 truncate">{row.draft.label}</Text>
                       {row.duplicate && <Badge tone="warning">Doublon potentiel</Badge>}
                       {row.rule && <Badge tone="brand">Règle « {row.rule} »</Badge>}
                       {row.cardTotal && (

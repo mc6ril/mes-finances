@@ -9,7 +9,6 @@ import BackupCard from '@/ui/components/organisms/parametres/BackupCard';
 import CategoriesCard from '@/ui/components/organisms/parametres/CategoriesCard';
 import ImportRulesCard from '@/ui/components/organisms/parametres/ImportRulesCard';
 import ProfileCard from '@/ui/components/organisms/parametres/ProfileCard';
-import SavingsAccountsNotice from '@/ui/components/organisms/parametres/SavingsAccountsNotice';
 import WorkspacesCard from '@/ui/components/organisms/parametres/WorkspacesCard';
 import { SETTINGS_TABS, type SettingsTab, settingsPath } from '@/ui/routing/navigation';
 
@@ -20,12 +19,7 @@ const TAB_CONTENT: Record<SettingsTab, () => ReactNode> = {
       <ProfileCard />
     </>
   ),
-  comptes: () => (
-    <>
-      <AccountsCard />
-      <SavingsAccountsNotice />
-    </>
-  ),
+  comptes: () => <AccountsCard />,
   categories: () => (
     <>
       <CategoriesCard />

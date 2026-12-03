@@ -6,6 +6,7 @@ import { useFinanceUseCases } from '@/hooks/useFinance';
 import { useReport } from '@/hooks/useReport';
 import { useSavedNote } from '@/hooks/useSavedNote';
 import Button from '@/ui/components/atoms/Button';
+import Dot from '@/ui/components/atoms/Dot';
 import { Textarea } from '@/ui/components/atoms/form/Textarea';
 import { cx } from '@/ui/design-system/cx';
 
@@ -15,25 +16,20 @@ type NoteButtonProps = { month: MonthKey; onClick: () => void };
 export const MonthNoteButton = ({ month, onClick }: NoteButtonProps) => {
   const hasNote = useSavedNote(month) !== '';
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
+      icon={StickyNote}
       onClick={onClick}
-      aria-label={
+      label={
         hasNote ? `Modifier la note de ${monthLabel(month)}` : `Ajouter une note pour ${monthLabel(month)}`
       }
-      title={hasNote ? 'Note du mois' : 'Ajouter une note pour ce mois'}
       className={cx(
-        'relative inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors',
-        hasNote
-          ? 'text-warning hover:bg-warning-soft'
-          : 'text-ink-faint hover:bg-surface-muted hover:text-ink-body',
+        'relative w-10 px-0',
+        hasNote ? 'text-warning hover:bg-warning-soft hover:text-warning' : 'text-ink-faint',
       )}
     >
-      <StickyNote className="h-[18px] w-[18px]" aria-hidden />
-      {hasNote && (
-        <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-warning-bright" aria-hidden />
-      )}
-    </button>
+      {hasNote && <Dot className="absolute right-2 top-2 size-1.5 bg-warning-bright" />}
+    </Button>
   );
 };
 

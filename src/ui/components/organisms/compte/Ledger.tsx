@@ -9,6 +9,7 @@ import { usePeriod } from '@/hooks/usePeriod';
 import { useReport } from '@/hooks/useReport';
 import { useToast } from '@/hooks/useToast';
 import Button from '@/ui/components/atoms/Button';
+import TextButton from '@/ui/components/atoms/TextButton';
 import Card from '@/ui/components/molecules/cards/Card';
 import EmptyState from '@/ui/components/molecules/feedback/EmptyState';
 import { ConfirmDialog } from '@/ui/components/molecules/overlays/ConfirmDialog';
@@ -92,13 +93,12 @@ const Ledger = ({ dataset, account, initialFilters }: LedgerProps) => {
             />
           )}
           {isMobile && filtersOpen && filterCount > 0 && (
-            <button
-              type="button"
+            <TextButton
               onClick={() => actions.updateFilters({ ...initialFilters, search: filters.search })}
-              className="self-start text-xs font-medium text-accent"
+              className="self-start text-xs"
             >
               Effacer les filtres
-            </button>
+            </TextButton>
           )}
           <BulkBar
             selected={selected}

@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { canDelete, canInvite, type Workspace, workspaceRenameCommit } from '@/core/espaces/workspaces';
 import type { WorkspaceKind } from '@/core/shared/model';
 import { useFinanceState, useFinanceStore } from '@/hooks/useFinance';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { useReport } from '@/hooks/useReport';
 import { useSharingUseCases } from '@/hooks/useSharing';
 import Badge from '@/ui/components/atoms/Badge';
@@ -10,6 +11,7 @@ import Button from '@/ui/components/atoms/Button';
 import { Input } from '@/ui/components/atoms/form/Input';
 import { Select } from '@/ui/components/atoms/form/Select';
 import Text from '@/ui/components/atoms/Text';
+import ActionList, { type ActionItem } from '@/ui/components/molecules/ActionList';
 import Card from '@/ui/components/molecules/cards/Card';
 import { ConfirmDialog } from '@/ui/components/molecules/overlays/ConfirmDialog';
 import InviteModal from '@/ui/components/organisms/modals/InviteModal';
@@ -33,6 +35,7 @@ const sharingLabel = (workspace: Workspace): string => {
 const WorkspaceRow = ({ workspace, isActive, onDelete, onSharing }: WorkspaceRowProps) => {
   const store = useFinanceStore();
   const report = useReport();
+  const isMobile = useIsMobile();
   const [draft, setDraft] = useState<string | null>(null);
   // Échap referme le champ ; s'il perd le focus dans la foulée, saveName() lirait encore la saisie.
   // Ce drapeau lui dit de l'ignorer.
@@ -62,95 +65,97 @@ const WorkspaceRow = ({ workspace, isActive, onDelete, onSharing }: WorkspaceRow
     }
   };
 
+  const startRename = () => {
+    cancelled.current = false;
+    setDraft(workspace.name);
+  };
+  // Mêmes actions sur ordinateur (icônes) et sur téléphone (lignes nommées).
+  const actions: ActionItem[] = [
+    { label: 'Renommer', icon: Pencil, onClick: startRename },
+    ...(canInvite(workspace) && !workspace.shared
+      ? [
+          {
+            label: 'Inviter une personne',
+            icon: UserPlus,
+            onClick: () => onSharing({ kind: 'invite', workspace }),
+          },
+        ]
+      : []),
+    ...(canInvite(workspace) && workspace.shared
+      ? [
+          {
+            label: 'Retirer l’accès',
+            icon: UserMinus,
+            onClick: () => onSharing({ kind: 'revoke', workspace }),
+          },
+        ]
+      : []),
+    ...(workspace.role === 'guest'
+      ? [{ label: 'Quitter l’espace', icon: LogOut, onClick: () => onSharing({ kind: 'leave', workspace }) }]
+      : []),
+    ...(canDelete(workspace)
+      ? [{ label: 'Supprimer l’espace', icon: Trash2, onClick: () => onDelete(workspace), danger: true }]
+      : []),
+  ];
+  const open = !isActive && draft === null && (
+    <Button size="sm" onClick={() => void report(store.switchWorkspace(workspace.id))}>
+      Ouvrir
+    </Button>
+  );
+
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-xl border border-line px-4 py-3 max-sm:flex-col max-sm:items-stretch max-sm:gap-2 max-sm:rounded-none max-sm:border-0 max-sm:px-0">
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        {draft === null ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <Text variant="strong">{workspace.name}</Text>
-            {isActive && <Badge tone="info">Affiché</Badge>}
-            {workspace.kind === 'commun' && (
-              <Badge tone="neutral">
-                <Users className="mr-1 inline h-3 w-3" aria-hidden />
-                {sharingLabel(workspace)}
-              </Badge>
-            )}
-          </div>
-        ) : (
-          <Input
-            value={draft}
-            onChange={setDraft}
-            onBlur={() => void saveName()}
-            onKeyDown={onKey}
-            label="Nom de l’espace"
-            autoFocus
-            className="h-9 max-w-xs"
-          />
-        )}
+    <li className="flex flex-col gap-2 rounded-xl border border-line px-4 py-3 @max-lg:rounded-none @max-lg:border-0 @max-lg:px-0">
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          {draft === null ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Text variant="strong">{workspace.name}</Text>
+              {isActive && <Badge tone="info">Affiché</Badge>}
+              {workspace.kind === 'commun' && (
+                <Badge tone="neutral">
+                  <Users className="mr-1 inline h-3 w-3" aria-hidden />
+                  {sharingLabel(workspace)}
+                </Badge>
+              )}
+            </div>
+          ) : (
+            <Input
+              value={draft}
+              onChange={setDraft}
+              onBlur={() => void saveName()}
+              onKeyDown={onKey}
+              label="Nom de l’espace"
+              autoFocus
+              className="h-9 max-w-xs"
+            />
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          {open}
+          {draft !== null && (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={Check}
+              label="Enregistrer le nom"
+              onClick={() => void saveName()}
+            />
+          )}
+          {!isMobile &&
+            draft === null &&
+            actions.map((action) => (
+              <Button
+                key={action.label}
+                size="sm"
+                variant="ghost"
+                icon={action.icon}
+                label={`${action.label} · ${workspace.name}`}
+                onClick={action.onClick}
+              />
+            ))}
+        </div>
       </div>
-      <div className="flex items-center gap-1 max-sm:-mr-2 max-sm:justify-end">
-        {!isActive && draft === null && (
-          <Button size="sm" onClick={() => void report(store.switchWorkspace(workspace.id))}>
-            Ouvrir
-          </Button>
-        )}
-        {draft === null ? (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={Pencil}
-            label={`Renommer ${workspace.name}`}
-            onClick={() => {
-              cancelled.current = false;
-              setDraft(workspace.name);
-            }}
-          />
-        ) : (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={Check}
-            label="Enregistrer le nom"
-            onClick={() => void saveName()}
-          />
-        )}
-        {draft === null && canInvite(workspace) && !workspace.shared && (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={UserPlus}
-            label={`Inviter dans ${workspace.name}`}
-            onClick={() => onSharing({ kind: 'invite', workspace })}
-          />
-        )}
-        {draft === null && canInvite(workspace) && workspace.shared && (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={UserMinus}
-            label={`Retirer l’accès à ${workspace.name}`}
-            onClick={() => onSharing({ kind: 'revoke', workspace })}
-          />
-        )}
-        {draft === null && workspace.role === 'guest' && (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={LogOut}
-            label={`Quitter ${workspace.name}`}
-            onClick={() => onSharing({ kind: 'leave', workspace })}
-          />
-        )}
-        {canDelete(workspace) && (
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={Trash2}
-            label={`Supprimer ${workspace.name}`}
-            onClick={() => onDelete(workspace)}
-          />
-        )}
-      </div>
+      {isMobile && draft === null && <ActionList items={actions} />}
     </li>
   );
 };
@@ -178,7 +183,7 @@ const WorkspacesCard = () => {
       subtitle="Chaque espace est indépendant : comptes, catégories, budgets et réglages propres. Un espace commun peut être partagé avec une seule personne, sur invitation."
     >
       {/* Sur téléphone, de simples traits séparent les espaces : pas d'encadré dans la carte. */}
-      <ul className="flex flex-col gap-2 max-sm:gap-0 max-sm:divide-y max-sm:divide-line">
+      <ul className="flex flex-col gap-2 @max-lg:gap-0 @max-lg:divide-y @max-lg:divide-line">
         {workspaces.map((workspace) => (
           <WorkspaceRow
             key={workspace.id}
@@ -189,8 +194,8 @@ const WorkspacesCard = () => {
           />
         ))}
       </ul>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <div className="w-full sm:w-64">
+      <div className="mt-4 flex flex-wrap items-center gap-2 @max-lg:border-t @max-lg:border-line @max-lg:pt-4">
+        <div className="w-full @lg:w-64">
           <Input
             value={newName}
             onChange={setNewName}
@@ -198,7 +203,7 @@ const WorkspacesCard = () => {
             label="Nom du nouvel espace"
           />
         </div>
-        <div className="w-full sm:w-44">
+        <div className="w-full @lg:w-44">
           <Select
             value={newKind}
             onChange={(kind) => setNewKind(kind as WorkspaceKind)}
@@ -209,7 +214,12 @@ const WorkspacesCard = () => {
             ]}
           />
         </div>
-        <Button icon={Plus} onClick={() => void create()} disabled={!newName.trim()}>
+        <Button
+          icon={Plus}
+          onClick={() => void create()}
+          disabled={!newName.trim()}
+          className="@max-lg:w-full"
+        >
           Créer
         </Button>
       </div>

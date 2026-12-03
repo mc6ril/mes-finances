@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { useBackupActions } from '@/hooks/parametres/useBackupActions';
 import { useBackupHistory } from '@/hooks/useBackupHistory';
 import Button from '@/ui/components/atoms/Button';
+import IconBadge from '@/ui/components/atoms/IconBadge';
 import Text from '@/ui/components/atoms/Text';
 import Card from '@/ui/components/molecules/cards/Card';
 import FilePickerButton from '@/ui/components/molecules/form/FilePickerButton';
@@ -22,16 +23,14 @@ import { lastBackupText } from '@/ui/labels/parametres/backup';
 type BackupRowProps = { icon: LucideIcon; title: string; description: string; children: ReactNode };
 
 /** Ligne d'action de la carte Sauvegardes : icône, intitulé et description, bouton à droite. */
-const BackupRow = ({ icon: Icon, title, description, children }: BackupRowProps) => (
+const BackupRow = ({ icon, title, description, children }: BackupRowProps) => (
   <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5 first:pt-1 last:pb-1">
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-ink-subtle">
-      <Icon className="h-4 w-4" aria-hidden />
-    </span>
+    <IconBadge icon={icon} tone="neutral" />
     <div className="min-w-48 flex-1">
       <Text variant="strong">{title}</Text>
       <Text variant="small">{description}</Text>
     </div>
-    <div className="ml-12 flex items-center gap-2 sm:ml-0">{children}</div>
+    <div className="ml-12 flex items-center gap-2 @lg:ml-0">{children}</div>
   </li>
 );
 

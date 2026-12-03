@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Text from '@/ui/components/atoms/Text';
 
-type SettingRowProps = { label: string; hint?: ReactNode; children: ReactNode };
+type SettingRowProps = { label: string; hint?: ReactNode; children?: ReactNode };
 
 /** Ligne de réglage : intitulé et aide à gauche, contrôle aligné à droite, séparées par un simple trait. */
 const SettingRow = ({ label, hint, children }: SettingRowProps) => (
@@ -14,7 +14,10 @@ const SettingRow = ({ label, hint, children }: SettingRowProps) => (
         </Text>
       )}
     </div>
-    <div className="flex shrink-0 justify-end max-sm:w-full">{children}</div>
+    {/* Carte étroite : le contrôle passe sous le texte, aligné à gauche comme lui. */}
+    {children && (
+      <div className="flex shrink-0 justify-end @max-lg:w-full @max-lg:justify-start">{children}</div>
+    )}
   </div>
 );
 

@@ -15,6 +15,7 @@ import { formatDateFr, formatEuros, monthLabel } from '@/core/shared/format';
 import type { HouseholdMember, MonthKey } from '@/core/shared/model';
 import { useMemberSettlement } from '@/hooks/commun/useMemberSettlement';
 import { useDataset, useFinanceUseCases } from '@/hooks/useFinance';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { useReport } from '@/hooks/useReport';
 import Amount from '@/ui/components/atoms/Amount';
 import Badge from '@/ui/components/atoms/Badge';
@@ -22,13 +23,16 @@ import Button from '@/ui/components/atoms/Button';
 import { Checkbox } from '@/ui/components/atoms/form/Checkbox';
 import { Input } from '@/ui/components/atoms/form/Input';
 import Text from '@/ui/components/atoms/Text';
+import TextButton from '@/ui/components/atoms/TextButton';
 import Card from '@/ui/components/molecules/cards/Card';
+import Disclosure from '@/ui/components/molecules/Disclosure';
 import { Field } from '@/ui/components/molecules/form/Field';
 import MoneyInput from '@/ui/components/molecules/form/MoneyInput';
 import { ConfirmDialog } from '@/ui/components/molecules/overlays/ConfirmDialog';
 import { Modal } from '@/ui/components/molecules/overlays/Modal';
 import Segmented from '@/ui/components/molecules/Segmented';
 import TransactionModal from '@/ui/components/organisms/modals/TransactionModal';
+import { cx } from '@/ui/design-system/cx';
 
 type LinkModalProps = { member: HouseholdMember; month: MonthKey; onClose: () => void };
 
@@ -200,9 +204,9 @@ const SettlementLines = ({
 }) => (
   <>
     {groups.map((group) => (
-      <li key={group.key} className="flex flex-col gap-0.5">
+      <li key={group.key} className="flex flex-col gap-1">
         <span className="flex justify-between gap-2">
-          <span className="text-ink-secondary">{GROUP_LABELS[group.key](name)}</span>
+          <span className="min-w-0 text-ink-secondary">{GROUP_LABELS[group.key](name)}</span>
           <Amount cents={group.total} signed={!(owes && group.key === 'contribution')} />
         </span>
         {group.detailed &&
@@ -214,17 +218,16 @@ const SettlementLines = ({
               className="flex items-center justify-between gap-2 pl-3"
             >
               <span className="flex min-w-0 items-center gap-1">
-                <span className="min-w-0 truncate">{line.label}</span>
+                <span className="min-w-0 wrap-anywhere">{line.label}</span>
                 {line.adjustmentId && (
-                  <button
-                    type="button"
-                    aria-label={`Supprimer l’ajustement ${line.label}`}
-                    title="Supprimer l’ajustement"
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    icon={Trash2}
+                    label={`Supprimer l’ajustement ${line.label}`}
                     onClick={() => onRemoveAdjustment(line)}
-                    className="shrink-0 rounded-sm text-ink-faint hover:text-negative focus-visible:outline-2 focus-visible:outline-accent-bright"
-                  >
-                    <Trash2 className="h-3 w-3" aria-hidden />
-                  </button>
+                    className="text-ink-faint hover:text-negative"
+                  />
                 )}
               </span>
               <Amount cents={line.shown} signed />
@@ -234,7 +237,7 @@ const SettlementLines = ({
     ))}
     {carriedOver !== 0 && (
       <li className="flex justify-between gap-2">
-        <span className="text-ink-secondary">Reste des mois précédents</span>
+        <span className="min-w-0 text-ink-secondary">Reste des mois précédents</span>
         <Amount cents={carriedOver} signed />
       </li>
     )}
@@ -251,78 +254,108 @@ const MemberBlock = ({ member, month }: MemberBlockProps) => {
   const [toRemove, setToRemove] = useState<SettlementLine | null>(null);
   const [toCancel, setToCancel] = useState<SettledPayment | null>(null);
   const { name, owes, payments, defaultDate } = view;
+  const isMobile = useIsMobile();
   const amount = view.toSettle;
   const direction =
     amount > 0 ? `Le commun verse à ${name}` : amount < 0 ? `${name} verse au commun` : 'Rien à régler';
 
+  const lines = (
+    <ul className="flex flex-col gap-2.5 text-sm">
+      <SettlementLines
+        name={name}
+        groups={view.groups}
+        owes={owes}
+        carriedOver={view.carriedOver}
+        onRemoveAdjustment={setToRemove}
+      />
+    </ul>
+  );
+  const settled = payments.length > 0 && (
+    <ul className="flex flex-col gap-1 text-sm">
+      {payments.map((item) => (
+        <li key={item.id} className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1 text-ink-secondary">
+            <Check className="size-3.5 text-positive-bright" aria-hidden />
+            Réglé le {formatDateFr(item.date)}
+          </span>
+          <span className="flex items-center gap-1">
+            <Amount cents={item.amount} signed />
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={Undo2}
+              label="Annuler ce règlement"
+              onClick={() => setToCancel(item)}
+            />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+  const total = (
+    <div
+      className={cx(
+        'flex flex-wrap items-center justify-between gap-3',
+        !isMobile && 'border-t border-line pt-4',
+      )}
+    >
+      <div>
+        <Text variant="label">{direction}</Text>
+        <Text variant="strong" className="mt-1 text-lg">
+          <Amount cents={Math.abs(amount)} />
+        </Text>
+      </div>
+      {amount !== 0 && (
+        <Button
+          size="sm"
+          variant="primary"
+          icon={Check}
+          onClick={() => setConfirming(true)}
+          className="@max-sm:w-full"
+        >
+          Virement fait
+        </Button>
+      )}
+    </div>
+  );
+
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-line-strong p-4">
+    <div className="flex flex-col gap-5 py-6 first:pt-0 last:pb-0 @2xl:rounded-xl @2xl:border @2xl:border-line-strong @2xl:p-5 @2xl:first:pt-5 @2xl:last:pb-5">
       <div className="flex items-start justify-between gap-2">
         <div>
           <Text variant="strong">{name}</Text>
-          <Text variant="caption">
+          <Text variant="caption" className="mt-0.5">
             {member.salaryOnCommon ? 'Salaire versé sur le commun' : 'Salaire versé sur son compte'}
           </Text>
         </div>
         {view.settled && <Badge tone="good">Réglé</Badge>}
       </div>
-      <ul className="flex flex-col gap-1 text-sm">
-        <SettlementLines
-          name={name}
-          groups={view.groups}
-          owes={owes}
-          carriedOver={view.carriedOver}
-          onRemoveAdjustment={setToRemove}
-        />
-        {payments.map((item) => (
-          <li key={item.id} className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1 text-ink-secondary">
-              <Check className="h-3.5 w-3.5 text-positive-bright" aria-hidden />
-              Réglé le {formatDateFr(item.date)}
-            </span>
-            <span className="flex items-center gap-1">
-              <Amount cents={item.amount} signed />
-              <Button
-                size="sm"
-                variant="ghost"
-                icon={Undo2}
-                label="Annuler ce règlement"
-                onClick={() => setToCancel(item)}
-              />
-            </span>
-          </li>
-        ))}
-      </ul>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-        <div>
-          <Text variant="label">{direction}</Text>
-          <Text variant="strong" className="mt-0.5 text-lg">
-            <Amount cents={Math.abs(amount)} />
-          </Text>
-        </div>
-        {amount !== 0 && (
-          <Button size="sm" variant="primary" icon={Check} onClick={() => setConfirming(true)}>
-            Virement fait
-          </Button>
-        )}
-      </div>
-      <div className="flex flex-col gap-1">
-        <button
-          type="button"
-          onClick={() => setAdding(true)}
-          className="inline-flex items-center gap-1.5 self-start text-xs text-ink-subtle-fixed hover:text-ink-emphasis-soft"
-        >
-          <Plus className="h-3.5 w-3.5" aria-hidden />
+      {/* Téléphone : ce qui est à verser d'abord, le calcul au toucher. */}
+      {isMobile ? (
+        <>
+          {total}
+          {settled}
+          <Disclosure>{lines}</Disclosure>
+        </>
+      ) : (
+        <>
+          {lines}
+          {settled}
+          {total}
+        </>
+      )}
+      <div className="flex flex-col gap-1.5">
+        <TextButton tone="muted" icon={Plus} onClick={() => setAdding(true)} className="self-start text-xs">
           Ajouter une dépense payée par {name}
-        </button>
-        <button
-          type="button"
+        </TextButton>
+        <TextButton
+          tone="muted"
+          icon={Plus}
           onClick={() => setAdjusting(true)}
-          className="inline-flex items-center gap-1.5 self-start text-xs text-ink-subtle-fixed hover:text-ink-emphasis-soft"
+          className="self-start text-xs"
         >
-          <Plus className="h-3.5 w-3.5" aria-hidden />
           Ajouter un ajustement hors compte
-        </button>
+        </TextButton>
       </div>
       {adjusting && <AdjustmentModal member={member} month={month} onClose={() => setAdjusting(false)} />}
       {toRemove?.adjustmentId && (
@@ -372,7 +405,7 @@ const SettlementCard = ({ month }: { month: MonthKey }) => {
       title="Règlement de fin de mois"
       subtitle="Revenus arrivés sur le commun − part de chacun − dépenses à sa charge + dépenses avancées ± ajustements"
     >
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 divide-y divide-line @2xl:grid-cols-2 @2xl:gap-4 @2xl:divide-y-0">
         {membersOf(dataset).map((member) => (
           <MemberBlock key={member.id} member={member} month={month} />
         ))}

@@ -51,7 +51,7 @@ const RegularGoalCard = ({ goal, onEdit, onDelete }: RegularGoalCardProps) => {
         </>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 @md:grid-cols-3">
         <div>
           <Text variant="label">Versé depuis le départ</Text>
           <Text variant="strong" className="mt-0.5">
@@ -108,7 +108,7 @@ const RegularGoalCard = ({ goal, onEdit, onDelete }: RegularGoalCardProps) => {
       {monthsLeft > 0 && final && (
         <div className="mt-4 border-t border-line pt-4">
           <Text variant="label">À l’horizon ({capitalize(monthLabel(goal.targetDate.slice(0, 7)))})</Text>
-          <div className="mt-1 grid gap-3 sm:grid-cols-2">
+          <div className="mt-1 grid grid-cols-1 gap-3 @sm:grid-cols-2">
             <div>
               <Text variant="small">Réaliste</Text>
               <Text variant="strong" className="mt-0.5">

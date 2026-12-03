@@ -10,7 +10,7 @@ type CommonStatsProps = { report: CommonMonthReport; overview: MonthOverview; mo
 
 /** Le mois du commun : résultat de l'enveloppe, budget, épargne, solde. */
 const CommonStats = ({ report, overview, month }: CommonStatsProps) => (
-  <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
     <StatCard
       label={resultLabel(report.phase)}
       icon={Scale}
@@ -43,7 +43,7 @@ const CommonStats = ({ report, overview, month }: CommonStatsProps) => (
             ? 'Pas encore virée sur les comptes d’épargne'
             : 'À virer en fin de mois'
       }
-      accent="text-positive-ink bg-positive-soft"
+      tone="positive"
     />
     <BalanceCard
       phase={report.phase}

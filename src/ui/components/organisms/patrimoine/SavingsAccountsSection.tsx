@@ -41,7 +41,7 @@ const SavingsAccountsSection = ({
         }
       />
     )}
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-fill-60 gap-3">
       {accounts.map((account) => {
         const position = positions.get(account.id);
         if (!position) {

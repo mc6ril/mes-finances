@@ -108,11 +108,7 @@ const AppShell = ({ children }: AppShellProps) => {
             </aside>
           </div>
         )}
-        {/* overflow-x-clip : filet de sécurité contre le défilement latéral, sans casser l’en-tête collant. */}
-        <div
-          className="min-w-0 flex-1 overflow-x-clip"
-          style={{ '--header-height': `${header.height}px` } as CSSProperties}
-        >
+        <div className="min-w-0 flex-1" style={{ '--header-height': `${header.height}px` } as CSSProperties}>
           <header
             ref={header.ref}
             className="sticky top-0 z-30 border-b border-line-header bg-page/85 backdrop-blur-sm"
@@ -135,7 +131,8 @@ const AppShell = ({ children }: AppShellProps) => {
               {current?.usesYear && <PeriodPicker mode="year" />}
             </div>
           </header>
-          <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7">{children}</main>
+          {/* @container : les grilles de page se disposent selon la place laissée par le menu, pas selon l’écran. */}
+          <main className="@container mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7">{children}</main>
         </div>
       </div>
       <Toasts />

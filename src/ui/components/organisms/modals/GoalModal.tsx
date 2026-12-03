@@ -41,8 +41,8 @@ const GoalModal = ({ goal, onClose }: GoalModalProps) => {
         </>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="sm:col-span-2">
+      <div className="grid grid-cols-1 gap-3 @md:grid-cols-2">
+        <div className="@md:col-span-2">
           <Segmented
             label="Type d’objectif"
             value={form.kind}
@@ -56,7 +56,7 @@ const GoalModal = ({ goal, onClose }: GoalModalProps) => {
               : 'Atteindre un montant à une date : avance ou retard sur la trajectoire prévue.'}
           </Text>
         </div>
-        <Field label="Nom" className="sm:col-span-2">
+        <Field label="Nom" className="@md:col-span-2">
           <Input
             value={form.name}
             onChange={(name) => update({ name })}
@@ -77,13 +77,13 @@ const GoalModal = ({ goal, onClose }: GoalModalProps) => {
             <Input value={form.initial} onChange={(initial) => update({ initial })} inputMode="decimal" />
           </Field>
         )}
-        <div className="sm:col-span-2">
+        <div className="@md:col-span-2">
           <Text variant="label" className="mb-2">
             {regular
               ? 'Comptes liés (au moins un : les versements y sont lus)'
               : 'Comptes liés (le montant constitué suit leur valeur)'}
           </Text>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 @md:grid-cols-2">
             {savingsAccounts.map((account) => (
               <Checkbox
                 key={account.id}
@@ -102,13 +102,13 @@ const GoalModal = ({ goal, onClose }: GoalModalProps) => {
           </div>
         </div>
         {!regular && (
-          <div className="sm:col-span-2">
+          <div className="@md:col-span-2">
             <Checkbox checked={form.withReturns} onChange={(withReturns) => update({ withReturns })}>
               Placement avec rendement (afficher des hypothèses à 2 % et 4 %/an)
             </Checkbox>
           </div>
         )}
-        <div className="border-t border-line-strong pt-3 sm:col-span-2">
+        <div className="border-t border-line-strong pt-3 @md:col-span-2">
           <Text variant="label">Point de départ</Text>
           <Text variant="small" className="mt-0.5">
             {regular
@@ -133,7 +133,7 @@ const GoalModal = ({ goal, onClose }: GoalModalProps) => {
           />
         </Field>
         {!regular && (
-          <div className="border-t border-line-strong pt-3 sm:col-span-2">
+          <div className="border-t border-line-strong pt-3 @md:col-span-2">
             <Text variant="label">Apports prévus hors comptes</Text>
             <Text variant="small" className="mt-0.5">
               Prévisionnel (famille, primes…) : affiché seulement dans cet objectif, jamais compté comme
@@ -178,7 +178,7 @@ const GoalModal = ({ goal, onClose }: GoalModalProps) => {
             </Button>
           </div>
         )}
-        {error && <Text className="text-negative sm:col-span-2">{error}</Text>}
+        {error && <Text className="text-negative @md:col-span-2">{error}</Text>}
       </div>
     </Modal>
   );

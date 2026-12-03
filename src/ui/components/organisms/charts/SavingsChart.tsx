@@ -13,7 +13,7 @@ const SavingsChart = ({ monthly }: SavingsChartProps) => {
   const { series, ink } = useChartTheme();
   return (
     <Card title="Épargne mensuelle" subtitle="Versements vers tes placements">
-      <div className="h-[280px]">
+      <div className="h-70">
         <ResponsiveContainer>
           <BarChart data={monthly} margin={{ left: 4, right: 8 }}>
             <CartesianGrid stroke={ink.grid} vertical={false} />

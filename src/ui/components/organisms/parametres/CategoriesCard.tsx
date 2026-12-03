@@ -8,33 +8,36 @@ import { useInlineName } from '@/hooks/useInlineName';
 import { useReport } from '@/hooks/useReport';
 import Badge from '@/ui/components/atoms/Badge';
 import Button from '@/ui/components/atoms/Button';
+import Dot from '@/ui/components/atoms/Dot';
 import { Input } from '@/ui/components/atoms/form/Input';
 import { Select } from '@/ui/components/atoms/form/Select';
+import IconBadge, { type IconTone } from '@/ui/components/atoms/IconBadge';
 import Text from '@/ui/components/atoms/Text';
+import TextButton from '@/ui/components/atoms/TextButton';
 import Card from '@/ui/components/molecules/cards/Card';
 import Segmented from '@/ui/components/molecules/Segmented';
 import { GROUP_LABELS, groupLabel } from '@/ui/constants';
 import { cx } from '@/ui/design-system/cx';
 
-const GROUP_STYLES: Record<CategoryGroup, { icon: LucideIcon; accent: string; dot: string }> = {
+const GROUP_STYLES: Record<CategoryGroup, { icon: LucideIcon; tone: IconTone; dot: string }> = {
   revenu: {
     icon: Banknote,
-    accent: 'bg-info-soft text-info-ink',
+    tone: 'info',
     dot: 'bg-info-bright',
   },
   fixe: {
     icon: Receipt,
-    accent: 'bg-accent-soft text-accent-ink',
+    tone: 'brand',
     dot: 'bg-accent-bright',
   },
   epargne: {
     icon: PiggyBank,
-    accent: 'bg-positive-soft text-positive-ink',
+    tone: 'positive',
     dot: 'bg-positive-bright',
   },
   plaisir: {
     icon: ShoppingBag,
-    accent: 'bg-plaisir-soft text-plaisir-ink',
+    tone: 'plaisir',
     dot: 'bg-plaisir-bright',
   },
 };
@@ -62,13 +65,7 @@ const CategoryRow = ({ category }: CategoryRowProps) => {
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-1">
-        <span
-          className={cx(
-            'h-2 w-2 shrink-0 rounded-full',
-            category.archived ? 'bg-line-heavy' : GROUP_STYLES[category.group].dot,
-          )}
-          aria-hidden
-        />
+        <Dot className={category.archived ? 'bg-line-heavy' : GROUP_STYLES[category.group].dot} />
         <input
           value={name}
           aria-label={`Nom de la catégorie ${category.name}`}
@@ -122,8 +119,6 @@ const CategoryGroupSection = ({ group, categories }: CategoryGroupSectionProps) 
   const { settings } = useDataset();
   const { active, archived } = categoriesOfGroup(categories, group);
   const [showArchived, setShowArchived] = useState(false);
-  const GroupIcon = GROUP_STYLES[group].icon;
-
   // Groupe sans aucune catégorie : masqué. S'il ne reste que des archivées, le bouton ci-dessous
   // permet de les réactiver.
   if (active.length + archived.length === 0) {
@@ -133,11 +128,7 @@ const CategoryGroupSection = ({ group, categories }: CategoryGroupSectionProps) 
   return (
     <section>
       <div className="flex items-center gap-2.5 border-b border-line pb-2.5">
-        <span
-          className={cx('flex h-7 w-7 items-center justify-center rounded-lg', GROUP_STYLES[group].accent)}
-        >
-          <GroupIcon className="h-3.5 w-3.5" aria-hidden />
-        </span>
+        <IconBadge icon={GROUP_STYLES[group].icon} tone={GROUP_STYLES[group].tone} size="sm" />
         <Text variant="strong">{groupLabel(group, settings.kind)}</Text>
       </div>
       <ul className="divide-y divide-line-soft">
@@ -150,14 +141,14 @@ const CategoryGroupSection = ({ group, categories }: CategoryGroupSectionProps) 
           ))}
       </ul>
       {archived.length > 0 && (
-        <button
-          type="button"
+        <TextButton
+          tone="muted"
           onClick={() => setShowArchived((current) => !current)}
-          className="mt-1 text-xs font-medium text-ink-subtle hover:text-ink-emphasis"
+          className="mt-1 text-xs"
         >
           {showArchived ? 'Masquer' : 'Afficher'} {archived.length} catégorie{archived.length > 1 ? 's' : ''}{' '}
           archivée{archived.length > 1 ? 's' : ''}
-        </button>
+        </TextButton>
       )}
     </section>
   );
@@ -197,7 +188,7 @@ const CategoriesCard = () => {
             label="Nouvelle catégorie"
           />
         </div>
-        <div className="w-full sm:w-56">
+        <div className="w-full @lg:w-56">
           <Select
             value={newGroup}
             onChange={(value) => setNewGroup(value as CategoryGroup)}

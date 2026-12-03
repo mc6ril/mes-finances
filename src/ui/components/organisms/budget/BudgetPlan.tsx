@@ -10,7 +10,7 @@ const Figure = ({ label, hint, children }: { label: string; hint: string; childr
   <div className="flex min-w-0 flex-col gap-1">
     <Text variant="label">{label}</Text>
     <span className="text-base font-semibold sm:text-xl">{children}</span>
-    <Text variant="small" className="hidden sm:block">
+    <Text variant="small" className="hidden @xl:block">
       {hint}
     </Text>
   </div>

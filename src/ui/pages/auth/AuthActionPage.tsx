@@ -4,7 +4,7 @@ import { useAuthActionLink } from '@/hooks/auth/useAuthActionLink';
 import Button from '@/ui/components/atoms/Button';
 import PageLoader from '@/ui/components/atoms/PageLoader';
 import Text from '@/ui/components/atoms/Text';
-import { AuthTextButton } from '@/ui/components/molecules/auth/AuthTextButton';
+import TextButton from '@/ui/components/atoms/TextButton';
 import Notice from '@/ui/components/molecules/feedback/Notice';
 import AuthLinkProblem from '@/ui/components/organisms/auth/AuthLinkProblem';
 import NewPasswordForm from '@/ui/components/organisms/auth/NewPasswordForm';
@@ -30,9 +30,9 @@ const AuthActionPage = ({ link, onDone }: AuthActionPageProps) => {
         title="Nouveau mot de passe"
         subtitle={`Choisis le nouveau mot de passe du compte ${phase.email}.`}
         footer={
-          <AuthTextButton onClick={action.cancel} disabled={action.password.saving}>
+          <TextButton onClick={action.cancel} disabled={action.password.saving}>
             Annuler
-          </AuthTextButton>
+          </TextButton>
         }
       >
         <NewPasswordForm

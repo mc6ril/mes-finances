@@ -111,7 +111,7 @@ const ClosedPeriodCards = ({
 const SummaryCards = ({ today, ...period }: SummaryCardsProps) => {
   const phase = periodPhase(period.from, period.to, today);
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
       {phase === 'current' ? (
         <CurrentPeriodCards {...period} />
       ) : (

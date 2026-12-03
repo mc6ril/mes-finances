@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-/** Sous le point `sm` de Tailwind (640 px). */
-const QUERY = '(max-width: 639.98px)';
+/** Sous le point `sm` de Tailwind (40rem). */
+const QUERY = '(width < 40rem)';
 
 const subscribe = (onChange: () => void) => {
   const media = window.matchMedia(QUERY);

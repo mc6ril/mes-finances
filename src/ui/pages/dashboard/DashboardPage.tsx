@@ -42,7 +42,7 @@ const DashboardPage = () => {
       )}
 
       {!(content.isEmpty && !isCommon) && (
-        <div className="grid gap-4 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-5">
           <BalanceChart points={balancePoints} hasTransactions={hasTransactions} isCommon={isCommon} />
           <SpendingPie slices={slices} month={month} />
         </div>

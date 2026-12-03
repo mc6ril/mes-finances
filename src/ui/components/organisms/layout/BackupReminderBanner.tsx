@@ -3,6 +3,7 @@ import { backupReminder } from '@/core/sauvegarde/reminder';
 import { useBackupHistory } from '@/hooks/useBackupHistory';
 import { useDataset } from '@/hooks/useFinance';
 import { usePeriod } from '@/hooks/usePeriod';
+import TextButton from '@/ui/components/atoms/TextButton';
 
 /** Rappel discret quand la dernière sauvegarde complète date de plus de 30 jours (ou n'existe pas). */
 const BackupReminderBanner = () => {
@@ -22,16 +23,10 @@ const BackupReminderBanner = () => {
       {reminder.kind === 'never'
         ? 'Tu n’as encore jamais exporté de sauvegarde complète.'
         : `Ta dernière sauvegarde complète date de ${reminder.days} jours.`}
-      <button
-        type="button"
-        onClick={() => void exportAll()}
-        className="font-medium text-accent-ink-medium hover:underline"
-      >
-        Sauvegarder maintenant
-      </button>
-      <button type="button" onClick={hideReminder} className="text-ink-subtle hover:underline">
+      <TextButton onClick={() => void exportAll()}>Sauvegarder maintenant</TextButton>
+      <TextButton tone="muted" onClick={hideReminder}>
         Masquer 7 jours
-      </button>
+      </TextButton>
     </div>
   );
 };

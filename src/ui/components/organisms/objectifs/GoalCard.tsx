@@ -117,7 +117,7 @@ const GoalCard = ({ goal, onEdit, onDelete }: GoalCardProps) => {
       />
       {plannedTotal > 0 && <PlannedContributions goal={goal} withPlanned={withPlanned} />}
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 @md:grid-cols-3">
         <PlanGap gap={tracking.gap} planned={tracking.planned} goal={goal} />
         {tracking.contributed !== null && (
           <div>
@@ -140,7 +140,7 @@ const GoalCard = ({ goal, onEdit, onDelete }: GoalCardProps) => {
         )}
       </div>
 
-      <div className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 border-t border-line pt-4 @md:grid-cols-3">
         <div>
           <Text variant="label">Reste à constituer</Text>
           <Text variant="strong" className="mt-0.5">
