@@ -1,6 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, doc, type Firestore, getDoc, getDocs, setDoc, Timestamp } from 'firebase/firestore';
+import {
+  collection,
+  disableNetwork,
+  doc,
+  enableNetwork,
+  type Firestore,
+  getDoc,
+  getDocs,
+  setDoc,
+  Timestamp,
+} from 'firebase/firestore';
 import { FirestoreWorkspaceRegistry } from '@/adapters/firestore/espaces/FirestoreWorkspaceRegistry';
 import { FirestoreFinanceRepository } from '@/adapters/firestore/store/FirestoreFinanceRepository';
 import { byteSize } from '@/adapters/firestore/store/sharding';
@@ -83,6 +93,17 @@ describe('dépôt d’un espace', () => {
   it('renvoie null pour un espace pas encore rempli', async () => {
     await seedWorkspace(COMMON, OWNER);
     const { repository } = repositoryOf(OWNER, COMMON);
+    expect(await repository.load()).toEqual({ ok: true, value: null });
+    await repository.close();
+  });
+
+  it('recharge après un échec au lieu de renvoyer le même échec (bouton « Réessayer »)', async () => {
+    await seedWorkspace(COMMON, OWNER);
+    const db = dbOf(OWNER);
+    const repository = new FirestoreFinanceRepository(db, COMMON, new SyncMonitor(), { readyTimeoutMs: 300 });
+    await disableNetwork(db);
+    expect(await repository.load()).toEqual({ ok: false, error: { code: 'sync-offline' } });
+    await enableNetwork(db);
     expect(await repository.load()).toEqual({ ok: true, value: null });
     await repository.close();
   });

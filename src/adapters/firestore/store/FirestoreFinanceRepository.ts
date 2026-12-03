@@ -87,6 +87,7 @@ export class FirestoreFinanceRepository implements FinanceRepositoryInterface {
   #settleReady: ((result: Result<Dataset | null>) => void) | null = null;
   #delivered: string | null = null;
   #listenAttempts = 0;
+  #timers: ReturnType<typeof setTimeout>[] = [];
 
   constructor(db: Firestore, documentId: string, monitor: SyncMonitor, options: RepositoryOptions = {}) {
     this.#db = db;
@@ -111,14 +112,17 @@ export class FirestoreFinanceRepository implements FinanceRepositoryInterface {
 
   // ——— Lecture et écoute ———
 
-  /** Ouvre l'écoute de l'espace et attend un état fiable (copie locale complète ou réponse du serveur). */
+  /**
+   * Ouvre l'écoute de l'espace et attend un état fiable (copie locale complète ou réponse du serveur).
+   * Après un échec, un nouvel appel recommence tout : sinon « Réessayer » renverrait le même échec.
+   */
   load(): Promise<Result<Dataset | null>> {
     if (!this.#ready) {
       this.#ready = new Promise((resolve) => {
         this.#settleReady = resolve;
       });
       this.#listen();
-      setTimeout(() => this.#resolveReady(fail('sync-offline')), this.#readyTimeoutMs);
+      this.#timers.push(setTimeout(() => this.#resolveReady(fail('sync-offline')), this.#readyTimeoutMs));
     }
     return this.#ready;
   }
@@ -168,11 +172,13 @@ export class FirestoreFinanceRepository implements FinanceRepositoryInterface {
       if (failure.error.code === 'sync-permission-denied' && delay !== undefined) {
         this.#listenAttempts += 1;
         this.#stopListening();
-        setTimeout(() => {
-          if (this.#settleReady) {
-            this.#listen();
-          }
-        }, delay);
+        this.#timers.push(
+          setTimeout(() => {
+            if (this.#settleReady) {
+              this.#listen();
+            }
+          }, delay),
+        );
         return;
       }
       this.#resolveReady(failure);
@@ -190,8 +196,12 @@ export class FirestoreFinanceRepository implements FinanceRepositoryInterface {
       return;
     }
     this.#settleReady = null;
+    this.#timers.forEach((timer) => clearTimeout(timer));
+    this.#timers = [];
     if (result.ok) {
       this.#delivered = result.value ? JSON.stringify(result.value) : null;
+    } else {
+      this.#forgetLoad();
     }
     settle(result);
   }
@@ -508,6 +518,16 @@ export class FirestoreFinanceRepository implements FinanceRepositoryInterface {
     } catch (error) {
       return toSyncFailure(error);
     }
+  }
+
+  /** Chargement échoué : écoutes arrêtées et état oublié, le prochain `load()` repart de zéro. */
+  #forgetLoad(): void {
+    this.#stopListening();
+    this.#ready = null;
+    this.#workspace = null;
+    this.#data = null;
+    this.#shards = new Map();
+    this.#listenAttempts = 0;
   }
 
   #stopListening(): void {
