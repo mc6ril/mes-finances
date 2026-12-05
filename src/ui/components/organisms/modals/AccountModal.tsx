@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { FileUp, Pencil, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { patrimoineContext } from '@/core/budget/overview';
@@ -10,6 +10,7 @@ import {
   tracksWithdrawalRecipient,
 } from '@/core/commun/household';
 import { accountHistory, accountSeries, type HistoryEntry } from '@/core/patrimoine/accountHistory';
+import { isBrokerAccount } from '@/core/patrimoine/brokerImport';
 import { accountPosition } from '@/core/patrimoine/patrimoine';
 import { capitalize, formatDateFr, monthLabel, monthShortLabel } from '@/core/shared/format';
 import type {
@@ -38,6 +39,7 @@ import { Modal } from '@/ui/components/molecules/overlays/Modal';
 import Segmented from '@/ui/components/molecules/Segmented';
 import { ACCOUNT_KIND_LABELS, MOVEMENT_LABELS } from '@/ui/constants';
 import { cx } from '@/ui/design-system/cx';
+import BrokerImportModal from './BrokerImportModal';
 import SavingsAccountForm from './SavingsAccountForm';
 
 type AccountModalProps = { account: Account; months: MonthKey[]; endDate: IsoDate; onClose: () => void };
@@ -69,6 +71,7 @@ const AccountModal = ({ account: initial, months, endDate, onClose }: AccountMod
   const dataset = useDataset();
   const account = dataset.accounts.find((item) => item.id === initial.id) ?? initial;
   const [editing, setEditing] = useState(false);
+  const [importing, setImporting] = useState(false);
   const finance = useFinanceUseCases();
   const report = useReport();
   const { series, ink } = useChartTheme();
@@ -104,9 +107,17 @@ const AccountModal = ({ account: initial, months, endDate, onClose }: AccountMod
         <Text variant="small">
           {ACCOUNT_KIND_LABELS[account.kind]} · suivi depuis le {formatDateFr(account.openingDate)}
         </Text>
-        <Button size="sm" icon={Pencil} onClick={() => setEditing(true)}>
-          Modifier le compte
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {/* En test : réservé au mode dev tant que l'import n'est pas validé sur de vrais fichiers. */}
+          {import.meta.env.DEV && isBrokerAccount(account) && (
+            <Button size="sm" icon={FileUp} onClick={() => setImporting(true)}>
+              Importer un export CSV
+            </Button>
+          )}
+          <Button size="sm" icon={Pencil} onClick={() => setEditing(true)}>
+            Modifier le compte
+          </Button>
+        </div>
       </div>
       <div className="grid grid-cols-1 gap-3 @lg:grid-cols-4">
         <Summary label="Valeur" value={<Amount cents={position.value} />} />
@@ -283,6 +294,7 @@ const AccountModal = ({ account: initial, months, endDate, onClose }: AccountMod
       {editing && (
         <SavingsAccountForm account={account} onClose={() => setEditing(false)} onRemoved={onClose} />
       )}
+      {importing && <BrokerImportModal account={account} onClose={() => setImporting(false)} />}
       {confirm && (
         <ConfirmDialog
           title="Supprimer cette ligne ?"

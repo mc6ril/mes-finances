@@ -6,9 +6,17 @@ type FilePickerButtonProps = {
   onFile: (file: File) => void;
   className?: string;
   iconOnly?: boolean;
+  /** Types acceptés ; JSON par défaut (sauvegardes). */
+  accept?: string;
 };
 
-const FilePickerButton = ({ label, onFile, className, iconOnly = false }: FilePickerButtonProps) => (
+const FilePickerButton = ({
+  label,
+  onFile,
+  className,
+  iconOnly = false,
+  accept = 'application/json,.json',
+}: FilePickerButtonProps) => (
   <label
     title={iconOnly ? label : undefined}
     className={cx(
@@ -21,7 +29,7 @@ const FilePickerButton = ({ label, onFile, className, iconOnly = false }: FilePi
     {iconOnly ? <span className="sr-only">{label}</span> : label}
     <input
       type="file"
-      accept="application/json,.json"
+      accept={accept}
       className="sr-only"
       onChange={(event) => {
         const file = event.target.files?.[0];
