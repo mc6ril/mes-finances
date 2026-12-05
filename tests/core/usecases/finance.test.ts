@@ -3,7 +3,7 @@ import { fail } from '@/core/shared/errors';
 import type { Dataset, MonthBudget } from '@/core/shared/model';
 import { createInitialDataset } from '@/core/shared/seed';
 import { createFinanceUseCases } from '@/core/usecases/finance';
-import { anAccount, aTransaction, aValuation } from '../fixtures';
+import { aMovement, anAccount, aTransaction, aValuation } from '../fixtures';
 import { fakeGateway, fixedClock, sequentialIds } from './fakeGateway';
 
 const NOW = '2026-11-08T10:00:00.000Z';
@@ -680,6 +680,42 @@ describe('virement de l’épargne du commun', () => {
     expect(calls).toMatchObject([
       { kind: 'remove', collection: 'transactions', keys: ['t1', 't2'] },
       { kind: 'upsert', collection: 'commonMonths', items: [{ month: '2026-10', savingsTransfer: null }] },
+    ]);
+  });
+});
+
+describe('import Trade Republic', () => {
+  const account = anAccount({ id: 'tr', name: 'Trade Republic', group: 'investissement' });
+
+  it('enregistre ouverture, valorisation et mouvements, et compte les mouvements', async () => {
+    const { useCases, calls } = setup();
+    const result = await useCases.importBrokerExport({
+      account,
+      movements: [{ accountId: 'tr', date: '2026-11-02', kind: 'versement', amount: 10000, comment: '' }],
+      replaced: [],
+      openingPatch: { openingDate: '2026-06-15', openingBalance: 0 },
+      valuation: { accountId: 'tr', date: '2026-11-08', value: 12000 },
+    });
+    expect(result).toEqual({ ok: true, value: 1 });
+    expect(calls.map((call) => call.kind === 'upsert' && call.collection)).toEqual([
+      'accounts',
+      'valuations',
+      'savingsMovements',
+    ]);
+  });
+
+  it('supprime les saisies manuelles remplacées par le fichier', async () => {
+    const { useCases, calls } = setup();
+    const manual = aMovement({ id: 'm-frais', accountId: 'tr', kind: 'frais', amount: 400 });
+    await useCases.importBrokerExport({
+      account,
+      movements: [],
+      replaced: [manual],
+      openingPatch: null,
+      valuation: null,
+    });
+    expect(calls).toEqual([
+      expect.objectContaining({ kind: 'remove', collection: 'savingsMovements', keys: ['m-frais'] }),
     ]);
   });
 });

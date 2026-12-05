@@ -1,5 +1,6 @@
 import { transactionsToCsv } from '../comptes/csvImport';
 import { workspaceFileSlug } from '../espaces/workspaces';
+import { type BrokerExport, parseBrokerExport } from '../patrimoine/brokerImport';
 import {
   type BackupCipherInterface,
   backupPasswordError,
@@ -58,6 +59,15 @@ export const createFileUseCases = ({ reader, csv, saver, workspaces, backups, ci
       return text;
     }
     return csv.parse(text.value);
+  };
+
+  /** Export de transactions Trade Republic : `broker-not-recognized` pour un autre fichier. */
+  const readBrokerExport = async (file: UserFile): Promise<Result<BrokerExport>> => {
+    const rows = await readCsvRows(file);
+    if (!rows.ok) {
+      return rows;
+    }
+    return parseBrokerExport(rows.value);
   };
 
   /** Sauvegarde chiffrée : `backup-password-required` tant que le mot de passe n'est pas fourni. */
@@ -136,6 +146,7 @@ export const createFileUseCases = ({ reader, csv, saver, workspaces, backups, ci
 
   return {
     readCsvRows,
+    readBrokerExport,
     readBackupFile,
     saveFullBackup,
     backupHistory,

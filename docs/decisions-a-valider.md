@@ -66,6 +66,15 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
   | 2026-11-30 | Un compte qui n'a jamais servi (aucune opération, virement, mouvement, valorisation, ligne d'épargne du commun, solde de départ à 0) se supprime, avec sa ligne d'épargne si aucun autre compte ne porte son nom ; objectifs et règles d'import sont détachés. Sinon il s'archive. Le compte principal ne se supprime pas. | Supprimer un compte qui a servi fausserait les soldes et courbes passés ; l'archiver garde un compte créé par erreur pour toujours. | Suppression de compte |
   | 2026-11-30 | Fenêtre d'un compte archivé : « Réactiver » remplace « Enregistrer » comme bouton principal. | « Enregistrer » sur un compte archivé semblait sans effet ; l'action attendue n'était pas visible. | Suppression de compte |
 
+## Import Trade Republic (2026-12-03)
+
+- Import CSV restauré, proposé seulement sur un compte d'investissement dont le nom contient « Trade Republic ».
+  Pourquoi : seul ce format est lu ; affiché sur tous les placements (PEA, BSPCE), il avait été retiré.
+- L'import propose de supprimer les frais et dividendes saisis à la main sur la période du fichier (coché par défaut).
+  Pourquoi : le fichier les détaille opération par opération ; garder les deux les compterait deux fois.
+- Import visible en mode dev seulement (`import.meta.env.DEV`) pour le moment.
+  Pourquoi : à valider sur de vrais exports avant de l'ouvrir en production.
+
 ## Début du suivi du patrimoine (2026-12-05)
 
 - Le suivi du patrimoine (courbe de la page Épargne, évolution du Bilan) part de l'ouverture du premier compte, plus du dernier. Un compte ouvert en cours de route entre avec son solde compté comme argent versé.

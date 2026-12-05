@@ -26,6 +26,7 @@ const MESSAGES: Record<AppErrorCode, (error: AppError) => string> = {
     `Le mot de passe doit contenir au moins ${MIN_BACKUP_PASSWORD_LENGTH} caractères.`,
   'backup-encryption-failed': () =>
     'Le chiffrement de la sauvegarde a échoué : aucun fichier n’a été enregistré.',
+  'broker-not-recognized': () => 'Ce fichier ne ressemble pas à un export de transactions Trade Republic.',
   'backup-not-complete': () =>
     'Seule une sauvegarde complète peut être restaurée. Le fichier d’un espace sert uniquement à importer des réglages.',
   'workspace-name-empty': () => 'Donne un nom à l’espace.',
