@@ -74,3 +74,8 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
   Pourquoi : le fichier les détaille opération par opération ; garder les deux les compterait deux fois.
 - Import visible en mode dev seulement (`import.meta.env.DEV`) pour le moment.
   Pourquoi : à valider sur de vrais exports avant de l'ouvrir en production.
+
+## Début du suivi du patrimoine (2026-12-05)
+
+- Le suivi du patrimoine (courbe de la page Épargne, évolution du Bilan) part de l'ouverture du premier compte, plus du dernier. Un compte ouvert en cours de route entre avec son solde compté comme argent versé.
+  Pourquoi : ouvrir un PEA ne recommence pas le suivi ; valeur et versements montent ensemble, la performance reste juste. Un compte existant avant sa date d'ouverture dans l'app doit être antidaté.

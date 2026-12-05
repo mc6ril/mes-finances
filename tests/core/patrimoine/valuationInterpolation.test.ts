@@ -27,10 +27,11 @@ describe('plus-value avant la première valorisation', () => {
     expect(position).toMatchObject({ value: 242125, isEstimate: false });
   });
 
-  it('ne fait pas apparaître une plus-value de plusieurs années en quelques jours', () => {
+  it('ne compte dans l’année que la part de plus-value qui lui revient', () => {
     const others = anAccount({ id: 'courant', openingBalance: 25000, openingDate: '2026-11-01' });
     const evolution = patrimoineEvolution([others, lifeInsurance], context, 2026, '2026-11-05');
-    expect(evolution?.delta).toBeLessThan(1000);
+    const performance = (evolution?.delta ?? 0) - (evolution?.contributionsDelta ?? 0);
+    expect(performance).toBe(242125 - accountPosition(lifeInsurance, context, '2025-12-31').value);
   });
 
   it('reste inchangé pour un compte sans valorisation', () => {
