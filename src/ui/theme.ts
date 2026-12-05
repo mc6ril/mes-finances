@@ -23,6 +23,11 @@ export const resolveTheme = (preference: ThemePreference, systemDark: boolean): 
 export const applyTheme = (theme: ResolvedTheme): void => {
   document.documentElement.classList.toggle('dark', theme === 'dark');
   document.documentElement.style.colorScheme = theme;
+  // Barre d'état du téléphone (app installée) et barre du navigateur : couleur du fond de page.
+  const page = getComputedStyle(document.documentElement).getPropertyValue('--color-page').trim();
+  if (page) {
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', page);
+  }
 };
 
 export const chartThemeOf = (theme: ResolvedTheme) => {

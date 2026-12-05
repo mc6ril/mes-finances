@@ -1,4 +1,5 @@
 import { createFirebaseAuthGateway } from '@/adapters/auth/firebaseAuth';
+import { type AppUpdate, registerAppUpdate } from '@/adapters/browser/appUpdate';
 import { WebCryptoBackupCipher } from '@/adapters/crypto/WebCryptoBackupCipher';
 import { BrowserFileSaver } from '@/adapters/files/BrowserFileSaver';
 import { BrowserTextFileReader } from '@/adapters/files/BrowserTextFileReader';
@@ -28,6 +29,7 @@ export type Container = {
   sharing: SharingUseCases;
   sync: SyncGatewayInterface;
   backend: UserDataBackendInterface;
+  appUpdate: AppUpdate;
 };
 
 const browserStorage = () => window.localStorage;
@@ -64,5 +66,6 @@ export const createContainer = (): Container => {
     newToken: randomToken,
     now: () => new Date(),
   });
-  return { store, files, finance, session, auth, sharing, sync: backend.sync, backend };
+  const appUpdate = registerAppUpdate(import.meta.env.PROD);
+  return { store, files, finance, session, auth, sharing, sync: backend.sync, backend, appUpdate };
 };
