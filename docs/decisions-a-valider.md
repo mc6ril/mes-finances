@@ -65,3 +65,8 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
   Pourquoi : le CSV du relevé carte ne porte pas la date de débit ; lire l'Excel ajoutait une dépendance.
   | 2026-11-30 | Un compte qui n'a jamais servi (aucune opération, virement, mouvement, valorisation, ligne d'épargne du commun, solde de départ à 0) se supprime, avec sa ligne d'épargne si aucun autre compte ne porte son nom ; objectifs et règles d'import sont détachés. Sinon il s'archive. Le compte principal ne se supprime pas. | Supprimer un compte qui a servi fausserait les soldes et courbes passés ; l'archiver garde un compte créé par erreur pour toujours. | Suppression de compte |
   | 2026-11-30 | Fenêtre d'un compte archivé : « Réactiver » remplace « Enregistrer » comme bouton principal. | « Enregistrer » sur un compte archivé semblait sans effet ; l'action attendue n'était pas visible. | Suppression de compte |
+
+## Début du suivi du patrimoine (2026-12-05)
+
+- Le suivi du patrimoine (courbe de la page Épargne, évolution du Bilan) part de l'ouverture du premier compte, plus du dernier. Un compte ouvert en cours de route entre avec son solde compté comme argent versé.
+  Pourquoi : ouvrir un PEA ne recommence pas le suivi ; valeur et versements montent ensemble, la performance reste juste. Un compte existant avant sa date d'ouverture dans l'app doit être antidaté.

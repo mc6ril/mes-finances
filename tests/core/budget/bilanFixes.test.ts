@@ -63,14 +63,14 @@ describe('patrimoineEvolution', () => {
     valuations: [],
   };
 
-  it('démarre au début du suivi complet, pas au 1er janvier', () => {
+  it('démarre à l’ouverture du premier compte, pas au 1er janvier', () => {
     const evolution = patrimoineEvolution(accounts, context, 2026, '2026-11-20');
-    expect(evolution).toMatchObject({ from: '2026-11-01', to: '2026-11-20', isPartialYear: true });
+    expect(evolution).toMatchObject({ from: '2026-06-15', to: '2026-11-20', isPartialYear: true });
   });
 
-  it('mesure la variation depuis ce point de départ, versements distingués', () => {
+  it('compte le solde d’un compte ouvert en cours de route comme argent versé', () => {
     const evolution = patrimoineEvolution(accounts, context, 2026, '2026-11-20');
-    expect(evolution).toMatchObject({ delta: 5000, contributionsDelta: 5000 });
+    expect(evolution).toMatchObject({ delta: 930000, contributionsDelta: 930000 });
   });
 
   it('couvre l’année entière quand les comptes étaient déjà suivis', () => {

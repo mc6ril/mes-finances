@@ -292,12 +292,16 @@ const laterOf = (a: IsoDate, b: IsoDate): IsoDate => [a, b].sort()[1] ?? a;
 
 const earlierOf = (a: IsoDate, b: IsoDate): IsoDate => [a, b].sort()[0] ?? a;
 
+/**
+ * Début du suivi : l'ouverture du premier compte. Un compte ouvert plus tard entre avec son solde
+ * compté comme argent versé : la valeur et les versements montent ensemble, la performance reste juste.
+ */
 export const trackingStart = (accounts: Account[]): IsoDate | null =>
   accounts
     .filter((account) => !account.archived)
     .map((account) => account.openingDate)
     .sort()
-    .at(-1) ?? null;
+    .at(0) ?? null;
 
 export const patrimoineEvolution = (
   accounts: Account[],
