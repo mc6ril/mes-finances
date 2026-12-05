@@ -79,3 +79,12 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 
 - Le suivi du patrimoine (courbe de la page Épargne, évolution du Bilan) part de l'ouverture du premier compte, plus du dernier. Un compte ouvert en cours de route entre avec son solde compté comme argent versé.
   Pourquoi : ouvrir un PEA ne recommence pas le suivi ; valeur et versements montent ensemble, la performance reste juste. Un compte existant avant sa date d'ouverture dans l'app doit être antidaté.
+
+## App installable (2026-12-05)
+
+- Service worker écrit à la main, liste des fichiers produite au build par un plugin Vite ; pas de `vite-plugin-pwa`.
+  Pourquoi : une trentaine de lignes suffisent ; Workbox ajoutait une dépendance lourde pour ce seul usage.
+- L'app démarre depuis l'appareil (version gardée en entier) ; Firebase passe toujours par le réseau.
+  Pourquoi : ouverture immédiate et hors ligne ; les données ont déjà leur propre cache Firestore.
+- Une nouvelle version s'installe en arrière-plan et s'applique quand l'utilisateur touche « Recharger ».
+  Pourquoi : basculer seul mélangerait les fichiers de deux versions dans une page ouverte.

@@ -10,6 +10,7 @@ import BackupReminderBanner from '@/ui/components/organisms/layout/BackupReminde
 import OfflineBanner from '@/ui/components/organisms/layout/OfflineBanner';
 import PeriodPicker from '@/ui/components/organisms/layout/PeriodPicker';
 import Toasts from '@/ui/components/organisms/layout/Toasts';
+import UpdateBanner from '@/ui/components/organisms/layout/UpdateBanner';
 import WorkspaceSwitcher from '@/ui/components/organisms/layout/WorkspaceSwitcher';
 import { APP_VERSION } from '@/ui/constants';
 import { cx } from '@/ui/design-system/cx';
@@ -81,6 +82,7 @@ const AppShell = ({ children }: AppShellProps) => {
   }, [location.pathname]);
   return (
     <div className="min-h-screen">
+      <UpdateBanner />
       <OfflineBanner />
       <BackupReminderBanner />
       <div className="flex">
