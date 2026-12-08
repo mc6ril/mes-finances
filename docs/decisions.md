@@ -30,7 +30,8 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 - Opération « prévue » hors du réel, passée automatiquement à sa date. Le budget compare au réel.
 - Solde actuel : opérations vérifiées seulement. Il doit correspondre au relevé.
 - Patrimoine : versements, intérêts, frais et plus-values séparés ; une valorisation n'est jamais un revenu. Savoir ce qui vient de soi et ce qui vient du marché.
-- Catégories à budget annuel (voyages, cadeaux) hors du budget mensuel, provisionnées au douzième. Éviter les faux dépassements.
+- Catégories à budget annuel (voyages, cadeaux) hors du budget mensuel. Éviter les faux dépassements.
+- Provision annuelle du mois = (budget − dépensé avant ce mois) ÷ mois restants, mois en cours compris, 0 si dépassé ; un mois futur reprend celle du mois en cours (janvier si l'année n'a pas commencé). Le douzième fixe sous-provisionnait une dépense tardive ; supposer vides les mois à venir gonflait la provision.
 - Enveloppe du commun proposée arrondie aux 50 € les plus proches. Arrondir toujours vers le haut gonflait la part de chacun jusqu'à 50 €.
 - Report du mois du commun au centime ; seules l'enveloppe et l'épargne qui en découle restent arrondies. Arrondir le report faisait dériver le solde du commun.
 

@@ -89,9 +89,3 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
 - Une nouvelle version s'installe en arrière-plan et s'applique quand l'utilisateur touche « Recharger ».
   Pourquoi : basculer seul mélangerait les fichiers de deux versions dans une page ouverte.
 
-## Provision des budgets annuels (2026-12-08)
-
-- Provision du mois = (budget annuel − dépensé avant ce mois) ÷ mois restants, mois en cours compris ; 0 si le budget est dépassé. Remplace le douzième fixe de `decisions.md`.
-  Pourquoi : une dépense tardive (salle de sport payée en décembre) n'était provisionnée que d'un douzième ; exclure le mois en cours évite que la provision baisse à mesure qu'on paie.
-- Un mois futur reprend la provision du mois en cours (janvier si l'année n'a pas commencé). Si rien n'est dépensé, la provision monte une fois le mois arrivé : les provisions non dépensées ne sont pas suivies comme réserve.
-  Pourquoi : supposer vides les mois à venir gonflait la provision (15 € en mars au lieu de 12,50 €).
