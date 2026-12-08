@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { parseMonthKey } from '@/core/shared/dates';
 import { capitalize, monthLabel } from '@/core/shared/format';
 import type { MonthKey } from '@/core/shared/model';
 import { useBudgetMonth } from '@/hooks/budget/useBudgetMonth';
@@ -58,7 +57,7 @@ const BudgetPage = () => {
       {groups.map((group) => (
         <BudgetGroupTable key={group} group={group} lines={lines} month={month} />
       ))}
-      <AnnualBudgetCard year={parseMonthKey(month).year} />
+      <AnnualBudgetCard month={month} />
     </div>
   );
 };

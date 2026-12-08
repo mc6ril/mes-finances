@@ -19,7 +19,13 @@ export const useBudgetMonth = (month: MonthKey) => {
     [budget, dataset, month],
   );
   const provision = useMemo(
-    () => provisionPerMonth(yearBudgetOf(dataset, month.slice(0, 4)), dataset.categories),
+    () =>
+      provisionPerMonth(
+        yearBudgetOf(dataset, month.slice(0, 4)),
+        dataset.categories,
+        dataset.transactions,
+        month,
+      ),
     [dataset, month],
   );
   const isCommon = kind === 'commun';

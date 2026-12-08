@@ -55,7 +55,7 @@ describe('annualLines', () => {
       yearBudget: year2026,
       categories: plaisirCategories,
       transactions,
-      year: 2026,
+      month: '2026-01',
     });
     expect(line).toMatchObject({
       categoryId: 'voyages',
@@ -72,7 +72,7 @@ describe('annualLines', () => {
       yearBudget: { year: '2026', planned: { voyages: 50000 } },
       categories: plaisirCategories,
       transactions,
-      year: 2026,
+      month: '2026-01',
     });
     expect(line).toMatchObject({ remaining: -5000, status: 'depasse' });
   });
@@ -82,14 +82,45 @@ describe('annualLines', () => {
       yearBudget: null,
       categories: plaisirCategories,
       transactions: [],
-      year: 2026,
+      month: '2026-01',
     });
     expect(line).toMatchObject({ categoryId: 'voyages', planned: 0, actual: 0, status: 'ok' });
   });
 
-  it('calcule la provision mensuelle totale des budgets annuels', () => {
-    expect(provisionPerMonth(year2026, plaisirCategories)).toBe(5000);
-    expect(provisionPerMonth(null, plaisirCategories)).toBe(0);
+  it('provisionne le reste du budget sur les mois restants, mois en cours compris', () => {
+    const [line] = annualLines({
+      yearBudget: year2026,
+      categories: plaisirCategories,
+      transactions,
+      month: '2026-08',
+    });
+    expect(line?.monthlyProvision).toBe(1000);
+  });
+
+  it('garde la provision du mois quand la dépense tombe dans le mois', () => {
+    const [line] = annualLines({
+      yearBudget: year2026,
+      categories: plaisirCategories,
+      transactions: [...transactions, trip('2026-08-15', 4000)],
+      month: '2026-08',
+    });
+    expect(line?.monthlyProvision).toBe(1000);
+  });
+
+  it('ne provisionne rien pour un budget déjà dépassé', () => {
+    const [line] = annualLines({
+      yearBudget: { year: '2026', planned: { voyages: 50000 } },
+      categories: plaisirCategories,
+      transactions,
+      month: '2026-08',
+    });
+    expect(line?.monthlyProvision).toBe(0);
+  });
+
+  it('calcule la provision du mois totale des budgets annuels', () => {
+    expect(provisionPerMonth(year2026, plaisirCategories, transactions, '2026-01')).toBe(5000);
+    expect(provisionPerMonth(year2026, plaisirCategories, transactions, '2026-12')).toBe(5000);
+    expect(provisionPerMonth(null, plaisirCategories, transactions, '2026-08')).toBe(0);
   });
 });
 

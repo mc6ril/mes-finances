@@ -1,6 +1,6 @@
 import { isSavingsAccount } from '../comptes/accounts';
 import { isCounted } from '../comptes/balances';
-import { monthKeyOf, monthsOfYear } from '../shared/dates';
+import { monthKeyOf, monthsOfYear, parseMonthKey } from '../shared/dates';
 import type {
   Account,
   Category,
@@ -298,16 +298,26 @@ type AnnualLinesInput = {
   yearBudget: YearBudget | null;
   categories: Category[];
   transactions: Transaction[];
-  year: number;
+  /** Mois affiché : fixe l'année et la provision du mois. */
+  month: MonthKey;
 };
+
+/**
+ * Provision du mois : le reste du budget avant ce mois, réparti sur les mois restants (mois en cours compris).
+ * Le douzième fixe sous-provisionnait une dépense tardive ; la dépense du mois ne la réduit pas, sinon elle
+ * baisserait à mesure qu'on paie.
+ */
+const monthProvision = (planned: Cents, spentBefore: Cents, monthNumber: number): Cents =>
+  Math.max(0, Math.round((planned - spentBefore) / (13 - monthNumber)));
 
 export const annualLines = ({
   yearBudget,
   categories,
   transactions,
-  year,
+  month,
 }: AnnualLinesInput): AnnualLine[] => {
-  const perMonth = monthsOfYear(year).map((month) => categoryActuals(transactions, categories, month));
+  const { year, month: monthNumber } = parseMonthKey(month);
+  const perMonth = monthsOfYear(year).map((key) => categoryActuals(transactions, categories, key));
   return categories
     .filter(isAnnual)
     .filter(
@@ -320,6 +330,9 @@ export const annualLines = ({
       const planned = yearBudget?.planned[category.id] ?? 0;
       const actual = perMonth.reduce((total, actuals) => total + (actuals[category.id]?.actual ?? 0), 0);
       const upcoming = perMonth.reduce((total, actuals) => total + (actuals[category.id]?.upcoming ?? 0), 0);
+      const spentBefore = perMonth
+        .slice(0, monthNumber - 1)
+        .reduce((total, actuals) => total + (actuals[category.id]?.actual ?? 0), 0);
       return {
         categoryId: category.id,
         name: category.name,
@@ -329,23 +342,27 @@ export const annualLines = ({
         upcoming,
         remaining: planned - actual,
         progress: budgetUsage(actual, planned),
-        monthlyProvision: Math.round(planned / 12),
+        monthlyProvision: monthProvision(planned, spentBefore, monthNumber),
         status: expenseStatus(planned, actual),
       };
     });
 };
 
-export const provisionPerMonth = (yearBudget: YearBudget | null, categories: Category[]): Cents => {
+/** Provision du mois de toutes les catégories annuelles actives. */
+export const provisionPerMonth = (
+  yearBudget: YearBudget | null,
+  categories: Category[],
+  transactions: Transaction[],
+  month: MonthKey,
+): Cents => {
   if (!yearBudget) {
     return 0;
   }
-  const annualIds = new Set(
-    categories.filter((category) => isAnnual(category) && !category.archived).map((category) => category.id),
+  const active = categories.filter((category) => !category.archived);
+  return annualLines({ yearBudget, categories: active, transactions, month }).reduce(
+    (total, line) => total + line.monthlyProvision,
+    0,
   );
-  const total = Object.entries(yearBudget.planned)
-    .filter(([categoryId]) => annualIds.has(categoryId))
-    .reduce((sum, [, value]) => sum + value, 0);
-  return Math.round(total / 12);
 };
 
 export type Effective<T, K> = { budget: T; inheritedFrom: K | null };
