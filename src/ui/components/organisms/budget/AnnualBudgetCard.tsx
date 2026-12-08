@@ -1,9 +1,11 @@
 import { CalendarClock } from 'lucide-react';
 import { type AnnualLine, annualLines } from '@/core/budget/budget';
 import { yearBudgetOf, yearBudgetOriginOf } from '@/core/budget/overview';
-import type { Cents, WorkspaceKind } from '@/core/shared/model';
+import { parseMonthKey } from '@/core/shared/dates';
+import type { Cents, MonthKey, WorkspaceKind } from '@/core/shared/model';
 import { useDataset, useFinanceUseCases } from '@/hooks/useFinance';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { usePeriod } from '@/hooks/usePeriod';
 import { useReport } from '@/hooks/useReport';
 import Amount from '@/ui/components/atoms/Amount';
 import Badge from '@/ui/components/atoms/Badge';
@@ -103,19 +105,22 @@ const annualSubtitle = (origin: string | null, kind: WorkspaceKind): string => {
   return base;
 };
 
-type AnnualBudgetCardProps = { year: number };
+type AnnualBudgetCardProps = { month: MonthKey };
 
-const AnnualBudgetCard = ({ year }: AnnualBudgetCardProps) => {
+const AnnualBudgetCard = ({ month }: AnnualBudgetCardProps) => {
+  const year = parseMonthKey(month).year;
   const dataset = useDataset();
   const finance = useFinanceUseCases();
   const report = useReport();
   const isMobile = useIsMobile();
+  const { currentMonth } = usePeriod();
   const yearKey = String(year);
   const lines = annualLines({
     yearBudget: yearBudgetOf(dataset, yearKey),
     categories: dataset.categories,
     transactions: dataset.transactions,
-    year,
+    month,
+    currentMonth,
   });
   const planned = lines.reduce((total, line) => total + line.planned, 0);
   const actual = lines.reduce((total, line) => total + line.actual, 0);
