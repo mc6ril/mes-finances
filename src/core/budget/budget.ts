@@ -300,6 +300,8 @@ type AnnualLinesInput = {
   transactions: Transaction[];
   /** Mois affiché : fixe l'année et la provision du mois. */
   month: MonthKey;
+  /** Mois réel : un mois futur reprend sa provision, ses dépenses n'étant pas encore connues. */
+  currentMonth: MonthKey;
 };
 
 /**
@@ -310,13 +312,27 @@ type AnnualLinesInput = {
 const monthProvision = (planned: Cents, spentBefore: Cents, monthNumber: number): Cents =>
   Math.max(0, Math.round((planned - spentBefore) / (13 - monthNumber)));
 
+/**
+ * Mois d'où se calcule la provision : le mois affiché, ou pour un mois futur le mois en cours (janvier si
+ * l'année n'a pas commencé). Supposer vides les mois à venir gonflait la provision.
+ */
+const provisionMonthNumber = (month: MonthKey, currentMonth: MonthKey): number => {
+  if (month <= currentMonth) {
+    return parseMonthKey(month).month;
+  }
+  const current = parseMonthKey(currentMonth);
+  return current.year === parseMonthKey(month).year ? current.month : 1;
+};
+
 export const annualLines = ({
   yearBudget,
   categories,
   transactions,
   month,
+  currentMonth,
 }: AnnualLinesInput): AnnualLine[] => {
-  const { year, month: monthNumber } = parseMonthKey(month);
+  const { year } = parseMonthKey(month);
+  const monthNumber = provisionMonthNumber(month, currentMonth);
   const perMonth = monthsOfYear(year).map((key) => categoryActuals(transactions, categories, key));
   return categories
     .filter(isAnnual)
@@ -354,12 +370,13 @@ export const provisionPerMonth = (
   categories: Category[],
   transactions: Transaction[],
   month: MonthKey,
+  currentMonth: MonthKey,
 ): Cents => {
   if (!yearBudget) {
     return 0;
   }
   const active = categories.filter((category) => !category.archived);
-  return annualLines({ yearBudget, categories: active, transactions, month }).reduce(
+  return annualLines({ yearBudget, categories: active, transactions, month, currentMonth }).reduce(
     (total, line) => total + line.monthlyProvision,
     0,
   );
