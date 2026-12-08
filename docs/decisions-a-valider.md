@@ -88,4 +88,3 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
   Pourquoi : ouverture immédiate et hors ligne ; les données ont déjà leur propre cache Firestore.
 - Une nouvelle version s'installe en arrière-plan et s'applique quand l'utilisateur touche « Recharger ».
   Pourquoi : basculer seul mélangerait les fichiers de deux versions dans une page ouverte.
-
