@@ -199,7 +199,7 @@ const WorkspacesCard = () => {
           <Input
             value={newName}
             onChange={setNewName}
-            placeholder="Nom du nouvel espace (ex. Commun)"
+            placeholder="Nom du nouvel espace"
             label="Nom du nouvel espace"
           />
         </div>

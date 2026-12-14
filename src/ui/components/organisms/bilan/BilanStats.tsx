@@ -27,8 +27,8 @@ const EvolutionHint = ({ evolution }: EvolutionProps) => {
   }
   return (
     <>
-      {evolutionPeriod(evolution)} · versements nets{' '}
-      <Amount cents={evolution.contributionsDelta} signed rounded /> · performance{' '}
+      {evolutionPeriod(evolution)} · argent versé{' '}
+      <Amount cents={evolution.contributionsDelta} signed rounded /> · gains{' '}
       <Amount cents={evolution.delta - evolution.contributionsDelta} signed rounded />
     </>
   );
@@ -87,7 +87,7 @@ const BilanStats = ({ summary, evolution, kind }: BilanStatsProps) => (
       icon={TrendingUp}
       value={<EvolutionValue evolution={evolution} />}
       hint={<EvolutionHint evolution={evolution} />}
-      info="Variation de ton patrimoine personnel sur la période. Versements nets : argent ajouté moins argent retiré. Performance : le reste (intérêts, plus ou moins-values, frais)."
+      info="Ce que ton patrimoine personnel a gagné ou perdu sur l’année. Argent versé : ce que tu as ajouté, moins ce que tu as retiré. Gains : le reste (intérêts et plus-values, moins les frais)."
       tone="insight"
     />
   </div>

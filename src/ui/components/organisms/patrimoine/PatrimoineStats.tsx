@@ -1,4 +1,4 @@
-import { Landmark } from 'lucide-react';
+import { CalendarRange, Landmark, TrendingUp } from 'lucide-react';
 import type { PatrimoineSnapshot } from '@/core/patrimoine/patrimoine';
 import type { Cents } from '@/core/shared/model';
 import Amount from '@/ui/components/atoms/Amount';
@@ -21,19 +21,19 @@ const PatrimoineStats = ({ snapshot, hasJointAccount, change }: PatrimoineStatsP
       hint={patrimoineHint(hasJointAccount, snapshot.joint.shareMissing)}
     />
     <StatCard
-      label="Gains et pertes constatés"
-      icon={Landmark}
+      label="Gains et pertes"
+      icon={TrendingUp}
       value={<Amount cents={snapshot.personalTotal - snapshot.contributions} signed colored rounded />}
-      hint="Intérêts + plus-values − frais"
+      hint="Depuis l’ouverture : intérêts et plus-values, moins les frais"
       tone="positive"
     />
     <StatCard
       label="Évolution sur la période"
-      icon={Landmark}
+      icon={CalendarRange}
       value={<Amount cents={change.patrimoine} signed colored rounded />}
       hint={
         <>
-          dont argent ajouté ou retiré <Amount cents={change.verse} signed rounded />
+          dont argent versé ou retiré <Amount cents={change.verse} signed rounded />
         </>
       }
       tone="warning"

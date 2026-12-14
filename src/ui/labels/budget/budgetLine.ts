@@ -1,4 +1,10 @@
 import type { CategoryGroup } from '@/core/shared/model';
 
-/** Mot devant l'écart d'une ligne de budget : un revenu au-delà du prévu n'est pas un reste. */
-export const gapLabel = (group: CategoryGroup): string => (group === 'revenu' ? 'écart' : 'reste');
+const GAP_LABELS: Record<CategoryGroup, string> = {
+  revenu: 'écart',
+  fixe: 'reste',
+  plaisir: 'reste',
+  epargne: 'à verser',
+};
+
+export const gapLabel = (group: CategoryGroup): string => GAP_LABELS[group];

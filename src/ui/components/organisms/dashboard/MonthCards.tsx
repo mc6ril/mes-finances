@@ -29,7 +29,7 @@ export const BudgetGapCard = ({ phase, monthlySpent, monthlyBudget, annualSpent 
           {annualSpent !== 0 && (
             <>
               {' '}
-              · budgets annuels <Amount cents={annualSpent} rounded /> à part
+              · hors budgets annuels (<Amount cents={annualSpent} rounded />)
             </>
           )}
         </>

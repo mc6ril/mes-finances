@@ -12,7 +12,7 @@ type GainsCardProps = { entries: ComparisonEntry[] };
 const GainsCard = ({ entries }: GainsCardProps) => {
   const { ink } = useChartTheme();
   return (
-    <Card title="Gains et pertes par placement" subtitle="Performance constatée : valeur − sommes versées">
+    <Card title="Gains et pertes par placement" subtitle="Valeur actuelle moins l’argent versé">
       <div className="h-56">
         <ResponsiveContainer>
           <BarChart data={entries} margin={{ left: 4, right: 8 }}>
