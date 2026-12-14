@@ -16,6 +16,7 @@ import SavingsAccountForm from '@/ui/components/organisms/modals/SavingsAccountF
 import ArchivedAccountsCard from '@/ui/components/organisms/patrimoine/ArchivedAccountsCard';
 import JointAccountCard from '@/ui/components/organisms/patrimoine/JointAccountCard';
 import PatrimoineStats from '@/ui/components/organisms/patrimoine/PatrimoineStats';
+import ReturnsCard from '@/ui/components/organisms/patrimoine/ReturnsCard';
 import SavingsAccountsSection from '@/ui/components/organisms/patrimoine/SavingsAccountsSection';
 
 const PatrimoinePage = () => {
@@ -82,6 +83,8 @@ const PatrimoinePage = () => {
       </div>
 
       <GainsCard entries={view.comparison} />
+
+      {view.returns && <ReturnsCard {...view.returns} />}
 
       <ArchivedAccountsCard accounts={accounts.archivedSavings} onManage={setEditedAccount} />
 

@@ -12,6 +12,7 @@ import {
   splitAccounts,
 } from '@/core/patrimoine/overview';
 import { monthsSinceTracking, patrimoineAt, patrimoineSeries } from '@/core/patrimoine/patrimoine';
+import { periodReturn, returnPeriod, totalReturn } from '@/core/patrimoine/returns';
 import { useDataset } from '@/hooks/useFinance';
 import { usePeriod } from '@/hooks/usePeriod';
 import { useChartTheme } from '@/hooks/useTheme';
@@ -69,6 +70,18 @@ export const usePatrimoine = (range: PatrimoineRange) => {
       })),
     [accounts.savings, positions, colors],
   );
+  const returns = useMemo(() => {
+    const period = returnPeriod(months, date);
+    if (!period || accounts.savings.length === 0) {
+      return null;
+    }
+    const lines = accounts.savings.map((account) => ({
+      ...periodReturn(account, context, period.from, period.to),
+      name: account.name,
+      color: colors.get(account.id) ?? '',
+    }));
+    return { ...period, lines, total: totalReturn(lines, period.from, period.to) };
+  }, [months, date, accounts.savings, context, colors]);
   return {
     month,
     date,
@@ -80,6 +93,7 @@ export const usePatrimoine = (range: PatrimoineRange) => {
     colors,
     allocation: groups,
     comparison,
+    returns,
   };
 };
 
