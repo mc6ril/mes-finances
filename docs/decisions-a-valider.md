@@ -3,6 +3,22 @@
 Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas encore comme règles générales.
 À relire dans une conversation dédiée : garder (passe dans [decisions.md](decisions.md)), reformuler ou jeter, puis retirer d'ici.
 
+## Clarté web et mobile (2026-12-14)
+
+- Tableau annuel du Bilan : les versements saisis sur un compte d'épargne s'ajoutent à la ligne du compte, fusionnée avec la catégorie d'épargne du même nom.
+  Pourquoi : le tableau comptait 700 € quand la carte en comptait 1 010 € ; deux lignes « Trade Republic » se lisaient comme un doublon.
+- Statuts au féminin, accordés avec « opération » : « Prévue », « Passée », « Vérifiée ». La carte « À venir » devient « En attente ».
+  Pourquoi : « Passé · vérifiée » mélangeait les accords ; « À venir » comptait des opérations déjà passées.
+- Mobile : le nom de la page quitte la barre du haut.
+  Pourquoi : il doublait le titre de la page et faisait passer la barre sur deux lignes.
+
+## Rendement des placements (2026-12-14)
+
+- Rendement d'un placement sur la période du graphique d'évolution : gain (valeur de fin − valeur de départ − versé net) ÷ capital moyen, chaque versement ou retrait pondéré par le temps passé sur le compte (méthode de Dietz). Taux de la période, non annualisé. Comptes personnels seulement, comme la comparaison.
+  Pourquoi : rapporter le gain au seul capital de départ gonfle le rendement d'un compte alimenté en cours de route ; un taux annualisé sur un mois exagère.
+- Frais ramenés à un taux annuel : frais ÷ capital moyen × 365 ÷ jours de la période.
+  Pourquoi : comparables aux frais annoncés par les contrats, quelle que soit la période choisie.
+
 ## Tableau de bord perso (2026-12-01)
 
 - Le tableau de bord suit le mois choisi et répond à une question : comment se passe (ou s'est terminé) ce mois. Quatre cartes : résultat, écart au budget mensuel, épargne nette, solde. Le patrimoine reste sur sa page.

@@ -11,7 +11,8 @@ const percentFormatter = new Intl.NumberFormat('fr-FR', { maximumFractionDigits:
 
 export const formatEuros = (cents: Cents): string => preciseFormatter.format(cents / 100);
 
-export const formatEurosRounded = (cents: Cents): string => roundFormatter.format(Math.round(cents / 100));
+export const formatEurosRounded = (cents: Cents): string =>
+  roundFormatter.format(Math.round(cents / 100) + 0);
 
 export const formatSignedEuros = (cents: Cents): string => {
   if (cents > 0) {

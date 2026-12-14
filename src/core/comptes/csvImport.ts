@@ -262,14 +262,14 @@ export const TYPE_LABELS: Record<TransactionType, string> = {
 };
 
 export const STATUS_LABELS: Record<TransactionStatus, string> = {
-  prevu: 'Prévu',
-  realise: 'Passé',
+  prevu: 'Prévue',
+  realise: 'Passée',
 };
 
 /** Statut lisible, vérification comprise (export CSV, liste des opérations). */
 export const statusLabel = (transaction: Pick<Transaction, 'status' | 'verified'>): string =>
   transaction.status === 'realise' && transaction.verified === true
-    ? `${STATUS_LABELS.realise} · vérifiée`
+    ? 'Vérifiée'
     : STATUS_LABELS[transaction.status];
 
 const escapeCsv = (value: string): string => {

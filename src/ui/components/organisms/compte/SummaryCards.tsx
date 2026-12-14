@@ -43,21 +43,21 @@ const CurrentPeriodCards = ({ account, transactions, from, to }: PeriodProps) =>
       <SummaryCard
         label="Solde actuel"
         value={<Amount cents={position.current} />}
-        caption="opérations vérifiées sur ton relevé"
+        caption="selon ton relevé (opérations vérifiées)"
         valueClassName="text-accent-ink"
       />
       <SummaryCard
-        label="À venir"
+        label="En attente"
         value={<Amount cents={position.upcoming} signed colored />}
         caption={
           <>
-            passé à vérifier <Amount cents={position.realised} signed /> · prévu{' '}
+            passées, à vérifier <Amount cents={position.realised} signed /> · prévues{' '}
             <Amount cents={position.planned} signed />
           </>
         }
       />
       <SummaryCard
-        label="Fin de mois projetée"
+        label="Fin de mois prévue"
         value={<Amount cents={position.projected} />}
         caption={`au ${formatDateFr(to)}`}
       />

@@ -25,12 +25,19 @@ export const RowAmount = ({ row, accountId }: RowAmountProps) =>
   );
 
 /** Date de l'opération, suivie du jour du débit tant qu'il n'est pas vérifié sur le relevé (carte à débit différé). */
-export const RowDate = ({ row }: { row: Transaction }) => {
+export const RowDate = ({ row, stacked = false }: { row: Transaction; stacked?: boolean }) => {
   const pendingDebit = row.debitDate && !isVerified(row) ? row.debitDate : null;
   return (
-    <span className="tabular-nums" title={pendingDebit ? 'Le solde bouge à la date de débit' : undefined}>
+    <span
+      className="shrink-0 whitespace-nowrap tabular-nums"
+      title={pendingDebit ? 'Le solde change à la date de débit' : undefined}
+    >
       {formatDateFr(row.date)}
-      {pendingDebit && <span className="text-ink-subtle"> · débit {formatDateFr(pendingDebit)}</span>}
+      {pendingDebit && (
+        <span className={stacked ? 'block text-xs text-ink-subtle' : 'text-ink-subtle'}>
+          {stacked ? '' : ' · '}débité le {formatDateFr(pendingDebit)}
+        </span>
+      )}
     </span>
   );
 };

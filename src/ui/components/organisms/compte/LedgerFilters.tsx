@@ -15,7 +15,7 @@ type LedgerFiltersProps = {
  * Sur téléphone, la catégorie (libellés longs) prend la ligne : les autres vont par paires.
  */
 const LedgerFilters = ({ filters, categories, onChange }: LedgerFiltersProps) => (
-  <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-4 @5xl:grid-cols-7">
+  <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-4 @5xl:grid-cols-[repeat(2,minmax(0,1fr))_minmax(0,1.5fr)_repeat(4,minmax(0,1fr))]">
     <Input type="date" value={filters.from} onChange={(from) => onChange({ from })} label="Du" />
     <Input type="date" value={filters.to} onChange={(to) => onChange({ to })} label="Au" />
     <Select

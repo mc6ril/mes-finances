@@ -72,8 +72,8 @@ const EvolutionChart = ({ points, range, onRangeChange }: EvolutionChartProps) =
         </ResponsiveContainer>
       </div>
       <Text variant="caption" className="mt-2">
-        L’écart entre les deux courbes correspond à la performance réelle (intérêts, plus-values, frais) : la
-        croissance due aux versements n’est pas de la performance.
+        L’écart entre les deux courbes, c’est ce que ton argent a rapporté : intérêts et plus-values, moins
+        les frais.
       </Text>
     </Card>
   );

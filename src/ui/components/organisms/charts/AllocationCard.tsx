@@ -14,7 +14,7 @@ type AllocationCardProps = { entries: (AllocationEntry & { name: string; color: 
 const AllocationCard = ({ entries }: AllocationCardProps) => {
   const { ink } = useChartTheme();
   return (
-    <Card title="Répartition" subtitle="Courant, épargne sécurisée et investissements (hors commun)">
+    <Card title="Répartition" subtitle="Hors comptes communs">
       <div className="flex flex-col items-center gap-4 @md:flex-row">
         <div className="h-44 w-44 shrink-0">
           <ResponsiveContainer>
