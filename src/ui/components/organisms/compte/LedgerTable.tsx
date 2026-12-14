@@ -70,7 +70,7 @@ const LedgerRow = memo(
         <Checkbox checked={selected} label={`Sélectionner ${row.label}`} onChange={() => onToggle(row.id)} />
       </td>
       <td className="whitespace-nowrap">
-        <RowDate row={row} />
+        <RowDate row={row} stacked />
       </td>
       <td className="max-w-65">
         <Text className="truncate font-medium" title={row.label}>

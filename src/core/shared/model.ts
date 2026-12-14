@@ -31,7 +31,7 @@ export type Category = {
 };
 
 export type TransactionType = 'revenu' | 'depense' | 'virement' | 'investissement';
-/** prevu : à venir ; realise : passée (affichée « Passé »). La vérification sur le relevé est à part (`verified`). */
+/** prevu : à venir ; realise : passée (affichée « Passée »). La vérification sur le relevé est à part (`verified`). */
 export type TransactionStatus = 'prevu' | 'realise';
 
 /**

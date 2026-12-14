@@ -8,10 +8,10 @@ export type StatusFilter = '' | 'prevu' | 'realise' | 'verifiee' | 'a-verifier';
 
 export const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   { value: '', label: 'Tous statuts' },
-  { value: 'prevu', label: 'Prévu' },
-  { value: 'realise', label: 'Passé' },
-  { value: 'verifiee', label: 'Passé · vérifiée' },
-  { value: 'a-verifier', label: 'Passé · à vérifier' },
+  { value: 'prevu', label: 'Prévues' },
+  { value: 'realise', label: 'Passées' },
+  { value: 'verifiee', label: 'Vérifiées' },
+  { value: 'a-verifier', label: 'À vérifier' },
 ];
 
 export const matchesStatus = (transaction: Transaction, filter: string): boolean => {

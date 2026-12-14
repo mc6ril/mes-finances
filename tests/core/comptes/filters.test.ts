@@ -25,11 +25,11 @@ describe('filtre de statut', () => {
     expect(keep('a-verifier')).toEqual([false, true, false]);
   });
 
-  it('affiche « Passé · vérifiée » pour une opération vérifiée', () => {
-    expect(statusLabel(planned)).toBe('Prévu');
-    expect(statusLabel(past)).toBe('Passé');
-    expect(statusLabel(verified)).toBe('Passé · vérifiée');
-    expect(statusLabel(aTransaction({ status: 'prevu', verified: true }))).toBe('Prévu');
+  it('affiche « Vérifiée » pour une opération vérifiée', () => {
+    expect(statusLabel(planned)).toBe('Prévue');
+    expect(statusLabel(past)).toBe('Passée');
+    expect(statusLabel(verified)).toBe('Vérifiée');
+    expect(statusLabel(aTransaction({ status: 'prevu', verified: true }))).toBe('Prévue');
   });
 });
 
