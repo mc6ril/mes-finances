@@ -115,20 +115,15 @@ const AppShell = ({ children }: AppShellProps) => {
             ref={header.ref}
             className="sticky top-0 z-30 border-b border-line-header bg-page/85 backdrop-blur-sm"
           >
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon={Menu}
-                  onClick={() => setMenuOpen(true)}
-                  label="Ouvrir le menu"
-                  className="lg:hidden"
-                />
-                <Text variant="strong" className="lg:hidden">
-                  {current?.label}
-                </Text>
-              </div>
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:justify-end">
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={Menu}
+                onClick={() => setMenuOpen(true)}
+                label="Ouvrir le menu"
+                className="lg:hidden"
+              />
               {current?.usesMonth && <PeriodPicker mode="month" />}
               {current?.usesYear && <PeriodPicker mode="year" />}
             </div>
