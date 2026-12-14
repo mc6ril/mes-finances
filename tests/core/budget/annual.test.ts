@@ -1,5 +1,5 @@
 import { yearSummary } from '@/core/budget/annual';
-import { anAccount, aTransaction, plaisirCategories } from '../fixtures';
+import { aCategory, aMovement, anAccount, aTransaction, plaisirCategories } from '../fixtures';
 
 const salary = (month: string) =>
   aTransaction({ date: `${month}-28`, amount: 250000, type: 'revenu', categoryId: 'salaire' });
@@ -130,6 +130,69 @@ describe('yearSummary : virements d’épargne sans catégorie', () => {
       ['Assurance-vie', 10000],
       ['Épargne commune', 42000],
       ['BSPCE', 1173500],
+    ]);
+  });
+});
+
+describe('yearSummary : versements saisis sur un compte d’épargne', () => {
+  const accounts = [
+    anAccount({ id: 'courant' }),
+    anAccount({ id: 'courtier', name: 'Courtier', kind: 'bourse', group: 'investissement' }),
+  ];
+  const summary = yearSummary({
+    transactions: [
+      salary('2026-07'),
+      aTransaction({
+        date: '2026-07-10',
+        amount: -5000,
+        type: 'investissement',
+        categoryId: null,
+        counterpartAccountId: 'courtier',
+      }),
+    ],
+    movements: [aMovement({ accountId: 'courtier', kind: 'versement', amount: 10000, date: '2026-06-15' })],
+    categories: plaisirCategories,
+    year: 2026,
+    plaisirBudgetByMonth: () => 0,
+    accounts,
+  });
+
+  it('les montre sur la ligne du compte, avec ses virements', () => {
+    const row = summary.pivot.find((entry) => entry.categoryId === 'account:courtier');
+    expect(row?.months.slice(5, 7)).toEqual([10000, 5000]);
+  });
+
+  it('donne au tableau le même total d’épargne que la synthèse', () => {
+    const rows = summary.pivot.filter((entry) => entry.group === 'epargne');
+    expect(rows.reduce((total, entry) => total + entry.total, 0)).toBe(summary.totals.epargne);
+  });
+});
+
+describe('yearSummary : compte d’épargne suivi par une catégorie du même nom', () => {
+  const summary = yearSummary({
+    transactions: [
+      aTransaction({
+        date: '2026-09-05',
+        amount: -3000,
+        type: 'investissement',
+        categoryId: 'cat-courtier',
+        counterpartAccountId: 'courtier',
+      }),
+    ],
+    movements: [aMovement({ accountId: 'courtier', kind: 'versement', amount: 10000, date: '2026-06-15' })],
+    categories: [...plaisirCategories, aCategory({ id: 'cat-courtier', name: 'Courtier', group: 'epargne' })],
+    year: 2026,
+    plaisirBudgetByMonth: () => 0,
+    accounts: [
+      anAccount({ id: 'courant' }),
+      anAccount({ id: 'courtier', name: 'Courtier', kind: 'bourse', group: 'investissement' }),
+    ],
+  });
+
+  it('regroupe le compte et sa catégorie sur une seule ligne', () => {
+    const rows = summary.pivot.filter((row) => row.name === 'Courtier');
+    expect(rows.map((row) => [row.categoryId, row.months[5], row.months[8], row.total])).toEqual([
+      ['cat-courtier', 10000, 3000, 13000],
     ]);
   });
 });

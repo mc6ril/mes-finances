@@ -12,7 +12,7 @@ import type {
   SavingsMovement,
   Transaction,
 } from '../shared/model';
-import { categoryActuals, inMonth, type MonthTotals, monthTotals } from './budget';
+import { categoryActuals, inMonth, type MonthTotals, monthTotals, savingsCategoryFor } from './budget';
 
 export type MonthSummary = { month: MonthKey; totals: MonthTotals; hasData: boolean };
 
@@ -113,15 +113,31 @@ const uncategorizedSavings = (
 const sumOf = (values: Map<string, Cents>): Cents =>
   [...values.values()].reduce((total, value) => total + value, 0);
 
+const depositsByAccount = (
+  movements: SavingsMovement[],
+  transactions: Transaction[],
+  month: MonthKey,
+): Map<string, Cents> =>
+  movements
+    .filter((movement) => movement.kind === 'versement' && monthKeyOf(movement.date) === month)
+    .filter((movement) => !isMirrored(movement, transactions))
+    .reduce(
+      (result, movement) =>
+        result.set(movement.accountId, (result.get(movement.accountId) ?? 0) + movement.amount),
+      new Map<string, Cents>(),
+    );
+
 export const depositsInMonth = (
   movements: SavingsMovement[],
   transactions: Transaction[],
   month: MonthKey,
-): Cents =>
-  movements
-    .filter((movement) => movement.kind === 'versement' && monthKeyOf(movement.date) === month)
-    .filter((movement) => !isMirrored(movement, transactions))
-    .reduce((total, movement) => total + movement.amount, 0);
+): Cents => sumOf(depositsByAccount(movements, transactions, month));
+
+const mergeByAccount = (first: Map<string, Cents>, second: Map<string, Cents>): Map<string, Cents> => {
+  const result = new Map(first);
+  second.forEach((value, accountId) => result.set(accountId, (result.get(accountId) ?? 0) + value));
+  return result;
+};
 
 /**
  * Épargne nette d'un mois : virements et versements vers l'épargne,
@@ -211,10 +227,17 @@ export const yearSummary = ({
     { revenus: 0, depenses: 0, fixes: 0, plaisir: 0, plaisirMensuel: 0, epargne: 0 },
   );
   const comparable = completedMonths(filled, today);
-  const pivot = [
-    ...buildPivot(transactions, categories, monthKeys),
-    ...transferRows(accounts, transfers),
-  ].sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
+  const pivot = withAccountRows(
+    buildPivot(transactions, categories, monthKeys),
+    transferRows(
+      accounts,
+      monthKeys.map((month, index) =>
+        mergeByAccount(transfers[index] ?? new Map(), depositsByAccount(movements, transactions, month)),
+      ),
+    ),
+    accounts,
+    categories,
+  ).sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
   const respected = filled.filter(
     (entry) => entry.totals.plaisirMensuel <= plaisirBudgetByMonth(entry.month),
   ).length;
@@ -234,13 +257,16 @@ export const yearSummary = ({
   };
 };
 
-/** Une ligne « Épargne » par compte de destination des virements non catégorisés. */
-const transferRows = (accounts: Account[], transfers: Map<string, Cents>[]): PivotRow[] =>
+const transferRows = (
+  accounts: Account[],
+  transfers: Map<string, Cents>[],
+): (PivotRow & { accountId: string })[] =>
   accounts
     .filter((account) => transfers.some((month) => month.has(account.id)))
     .map((account) => {
       const values = transfers.map((month) => month.get(account.id) ?? 0);
       return {
+        accountId: account.id,
         categoryId: `account:${account.id}`,
         name: account.name,
         group: 'epargne' as const,
@@ -248,6 +274,37 @@ const transferRows = (accounts: Account[], transfers: Map<string, Cents>[]): Piv
         total: values.reduce((total, value) => total + value, 0),
       };
     });
+
+const withAccountRows = (
+  pivot: PivotRow[],
+  accountRows: (PivotRow & { accountId: string })[],
+  accounts: Account[],
+  categories: Category[],
+): PivotRow[] => {
+  const accountName = (id: string) => accounts.find((account) => account.id === id)?.name;
+  const rows = [...pivot];
+  accountRows.forEach(({ accountId, ...row }) => {
+    const category = categories.find(
+      (entry) => entry.id === savingsCategoryFor(accountId, accountName, categories),
+    );
+    const index = rows.findIndex((existing) => existing.categoryId === category?.id);
+    const target = rows[index];
+    if (!category) {
+      rows.push(row);
+      return;
+    }
+    if (!target) {
+      rows.push({ ...row, categoryId: category.id, name: category.name });
+      return;
+    }
+    rows[index] = {
+      ...target,
+      months: target.months.map((value, month) => value + (row.months[month] ?? 0)),
+      total: target.total + row.total,
+    };
+  });
+  return rows;
+};
 
 const completedMonths = (filled: MonthSummary[], today: IsoDate | undefined): MonthSummary[] => {
   if (!today) {
