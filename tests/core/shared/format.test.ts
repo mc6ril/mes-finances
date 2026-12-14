@@ -1,4 +1,4 @@
-import { formatRate, rateInput } from '@/core/shared/format';
+import { formatEurosRounded, formatRate, rateInput } from '@/core/shared/format';
 
 describe('taux affiché', () => {
   it('écrit un taux à une décimale près, à la française', () => {
@@ -16,5 +16,15 @@ describe('taux affiché', () => {
   it('donne le texte d’un champ de saisie, sans le signe %', () => {
     expect(rateInput(0.125)).toBe('12,5');
     expect(rateInput(0.07)).toBe('7');
+  });
+});
+
+describe('montant arrondi à l’euro', () => {
+  it('n’écrit pas de zéro négatif quand une petite perte s’arrondit à zéro', () => {
+    expect(formatEurosRounded(-22)).toBe(formatEurosRounded(0));
+  });
+
+  it('garde le signe d’une perte d’au moins un euro', () => {
+    expect(formatEurosRounded(-300)).toContain('-3');
   });
 });
