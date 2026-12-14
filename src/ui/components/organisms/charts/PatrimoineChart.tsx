@@ -26,9 +26,9 @@ const PatrimoineChart = ({ points, evolution, today }: PatrimoineChartProps) => 
               dataKey="key"
               {...axisProps(ink)}
               tickFormatter={(key: string) => pointTick(key, evolution)}
-              interval={0}
+              interval="preserveStartEnd"
             />
-            <YAxis {...axisProps(ink)} tickFormatter={euroTick} width={70} domain={[0, 'auto']} />
+            <YAxis {...axisProps(ink)} tickFormatter={euroTick} width={70} domain={['auto', 'auto']} />
             <Tooltip
               content={<ChartTooltip labelFormatter={(key) => pointLabel(String(key), evolution, today)} />}
             />

@@ -24,7 +24,12 @@ const IncomeExpenseChart = ({ monthly }: IncomeExpenseChartProps) => {
         <ResponsiveContainer>
           <BarChart data={monthly} margin={{ left: 4, right: 8 }} barGap={2}>
             <CartesianGrid stroke={ink.grid} vertical={false} />
-            <XAxis dataKey="month" {...axisProps(ink)} tickFormatter={monthShortLabel} interval={0} />
+            <XAxis
+              dataKey="month"
+              {...axisProps(ink)}
+              tickFormatter={monthShortLabel}
+              interval="preserveStartEnd"
+            />
             <YAxis {...axisProps(ink)} tickFormatter={euroTick} width={64} />
             <Tooltip
               content={<ChartTooltip labelFormatter={(value) => capitalize(monthLabel(value))} />}
