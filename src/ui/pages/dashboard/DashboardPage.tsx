@@ -15,6 +15,7 @@ const DashboardPage = () => {
     overview,
     report,
     commonReport,
+    available,
     slices,
     content,
     balancePoints,
@@ -34,6 +35,7 @@ const DashboardPage = () => {
         <CommonStats report={commonReport} overview={overview} month={month} />
       ) : (
         <MonthStats
+          available={available}
           report={report}
           overview={overview}
           month={month}

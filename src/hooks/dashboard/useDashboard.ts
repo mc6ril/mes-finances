@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { monthAvailable } from '@/core/budget/available';
 import {
   commonMonthReport,
   dashboardContent,
@@ -21,6 +22,7 @@ export const useDashboard = () => {
     () => (isCommon ? commonMonthReport(dataset, month, today) : null),
     [isCommon, dataset, month, today],
   );
+  const available = useMemo(() => monthAvailable(dataset, month, today), [dataset, month, today]);
   const slices = useMemo(() => spendingSlices(dataset, month), [dataset, month]);
   const content = useMemo(() => dashboardContent(dataset), [dataset]);
   const { mainAccount, date } = overview;
@@ -34,6 +36,7 @@ export const useDashboard = () => {
     overview,
     report,
     commonReport,
+    available,
     slices,
     content,
     balancePoints,
