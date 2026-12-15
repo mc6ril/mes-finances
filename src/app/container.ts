@@ -12,6 +12,7 @@ import { randomToken } from '@/adapters/ids/randomToken';
 import { PapaCsvParser } from '@/adapters/parsing/PapaCsvParser';
 import { clearBrowserData } from '@/adapters/storage/localData';
 import { browserPendingInvitation } from '@/adapters/storage/pendingInvitation';
+import { PreferencesStore } from '@/core/preferences/PreferencesStore';
 import { AuthSession } from '@/core/store/AuthSession';
 import { FinanceStore } from '@/core/store/FinanceStore';
 import type { SyncGatewayInterface, UserDataBackendInterface } from '@/core/sync/interface';
@@ -22,6 +23,7 @@ import { createSharingUseCases, type SharingUseCases } from '@/core/usecases/sha
 
 export type Container = {
   store: FinanceStore;
+  preferences: PreferencesStore;
   files: FileUseCases;
   finance: FinanceUseCases;
   session: AuthSession;
@@ -51,6 +53,7 @@ export const createContainer = (): Container => {
   watchBrowserNetwork(backend.sync);
   const auth = createAuthUseCases({ gateway: session, sync: backend.sync, accountData: backend.accountData });
   const store = new FinanceStore(backend.repository, backend.registry, randomId);
+  const preferences = new PreferencesStore(backend.preferences);
   const files = createFileUseCases({
     reader: new BrowserTextFileReader(),
     csv: new PapaCsvParser(),
@@ -67,5 +70,16 @@ export const createContainer = (): Container => {
     now: () => new Date(),
   });
   const appUpdate = registerAppUpdate(import.meta.env.PROD);
-  return { store, files, finance, session, auth, sharing, sync: backend.sync, backend, appUpdate };
+  return {
+    store,
+    preferences,
+    files,
+    finance,
+    session,
+    auth,
+    sharing,
+    sync: backend.sync,
+    backend,
+    appUpdate,
+  };
 };

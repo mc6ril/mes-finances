@@ -225,7 +225,6 @@ export type Settings = {
   kind: WorkspaceKind;
   household: Household | null;
   plaisirBudget: Cents;
-  theme: ThemePreference;
   mainAccountId: string;
   importRules: ImportRule[];
 };
@@ -250,4 +249,4 @@ export type Dataset = {
 
 export type CollectionName = Exclude<keyof Dataset, 'schemaVersion' | 'settings'>;
 
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;

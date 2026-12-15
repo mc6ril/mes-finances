@@ -1,15 +1,40 @@
 import { LogOut, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { userLabel } from '@/core/auth/model';
+import type { ThemePreference } from '@/core/shared/model';
 import { useAuthUseCases, useCurrentUser } from '@/hooks/useAuth';
+import { useContainer } from '@/hooks/useFinance';
 import { useReport } from '@/hooks/useReport';
+import { usePreferences } from '@/hooks/useTheme';
 import Badge from '@/ui/components/atoms/Badge';
 import Button from '@/ui/components/atoms/Button';
 import Card from '@/ui/components/molecules/cards/Card';
 import SettingRow from '@/ui/components/molecules/form/PreferenceRow';
+import Segmented from '@/ui/components/molecules/Segmented';
 import DeleteAccountModal from '@/ui/components/organisms/modals/DeleteAccountModal';
 
 const PROVIDER_LABELS = { password: 'E-mail et mot de passe', google: 'Google' } as const;
+
+const ThemePicker = () => {
+  const { theme } = usePreferences();
+  const { preferences } = useContainer();
+  const report = useReport();
+  return (
+    <SettingRow label="Thème" hint="Propre à ton compte, sur tous tes appareils.">
+      <Segmented<ThemePreference>
+        fillOnMobile
+        value={theme}
+        label="Thème"
+        onChange={(choice) => void report(preferences.setTheme(choice))}
+        options={[
+          { value: 'system', label: 'Système' },
+          { value: 'light', label: 'Clair' },
+          { value: 'dark', label: 'Sombre' },
+        ]}
+      />
+    </SettingRow>
+  );
+};
 
 const AccountCard = () => {
   const user = useCurrentUser();
@@ -30,6 +55,7 @@ const AccountCard = () => {
             </span>
           }
         />
+        <ThemePicker />
         <SettingRow label="Déconnexion" hint="Tu devras te reconnecter pour accéder à tes comptes.">
           <Button icon={LogOut} onClick={() => void report(auth.signOut())}>
             Se déconnecter

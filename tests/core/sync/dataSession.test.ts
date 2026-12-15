@@ -9,17 +9,22 @@ const fakeStore = () => {
   return {
     calls,
     store: { start: async () => void calls.push('start'), stop: () => void calls.push('stop') },
+    preferences: {
+      start: async () => void calls.push('preferences.start'),
+      stop: () => void calls.push('preferences.stop'),
+    },
   };
 };
 
 const setup = (disconnect = fakeBackend()) => {
   const auth = fakeAuthGateway();
   const session = new AuthSession(auth.gateway);
-  const { store, calls } = fakeStore();
+  const { store, preferences, calls } = fakeStore();
   const errors: string[] = [];
   const unbind = bindUserData({
     session,
     store,
+    preferences,
     backend: disconnect.backend,
     onError: (error) => errors.push(error.code),
   });
@@ -36,26 +41,26 @@ describe('données liées à la session', () => {
     expect(backendCalls).toEqual([]);
   });
 
-  it('ouvre les données de l’utilisateur connecté, puis démarre le store', () => {
+  it('ouvre les données de l’utilisateur connecté, puis démarre le store et ses préférences', () => {
     const { auth, storeCalls, backendCalls } = setup();
     auth.emit(aUser({ id: 'owner-a' }));
     expect(backendCalls).toEqual([{ kind: 'connect', userId: 'owner-a' }]);
-    expect(storeCalls).toEqual(['start']);
+    expect(storeCalls).toEqual(['start', 'preferences.start']);
   });
 
   it('ne rouvre pas les données pour le même utilisateur', () => {
     const { auth, storeCalls } = setup();
     auth.emit(aUser({ id: 'owner-a' }));
     auth.emit(aUser({ id: 'owner-a', displayName: 'Jean' }));
-    expect(storeCalls).toEqual(['start']);
+    expect(storeCalls).toEqual(['start', 'preferences.start']);
   });
 
-  it('arrête le store et efface les données de l’appareil à la déconnexion', async () => {
+  it('arrête le store, oublie les préférences et efface les données de l’appareil à la déconnexion', async () => {
     const { auth, storeCalls, backendCalls } = setup();
     auth.emit(aUser({ id: 'owner-a' }));
     auth.emit(null);
     await vi.waitFor(() => expect(backendCalls.at(-1)).toEqual({ kind: 'disconnect' }));
-    expect(storeCalls).toEqual(['start', 'stop']);
+    expect(storeCalls).toEqual(['start', 'preferences.start', 'stop', 'preferences.stop']);
   });
 
   it('change de compte sans mélanger les données', async () => {
@@ -69,7 +74,14 @@ describe('données liées à la session', () => {
         { kind: 'connect', userId: 'partner-b' },
       ]),
     );
-    expect(storeCalls).toEqual(['start', 'stop', 'start']);
+    expect(storeCalls).toEqual([
+      'start',
+      'preferences.start',
+      'stop',
+      'preferences.stop',
+      'start',
+      'preferences.start',
+    ]);
   });
 
   it('signale des données restées sur l’appareil', async () => {

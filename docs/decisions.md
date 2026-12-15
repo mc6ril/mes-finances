@@ -42,6 +42,7 @@ Une décision prise en conversation va d'abord dans [decisions-a-valider.md](dec
 - Récurrences retirées (v0.11). Elles créaient des doublons avec l'import CSV. À rouvrir après le rapprochement (piste F1).
 - Sauvegarde complète chiffrée par mot de passe, dans le navigateur. Le fichier sort de l'app ; mot de passe perdu = fichier perdu.
 - Compte obligatoire ; la saisie continue seulement pendant une coupure, « hors ligne » n'est pas un principe. La première connexion exige Internet.
+- Préférences propres à une personne (thème, puis langue) dans `users/{uid}`, réglées dans « Mon compte », jamais dans les réglages de l'espace. Dans un espace commun, le thème changeait aussi pour l'autre membre, et d'un espace à l'autre.
 
 ## Sécurité
 

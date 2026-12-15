@@ -1,4 +1,5 @@
 import { useLayoutEffect, useSyncExternalStore } from 'react';
+import type { UserPreferences } from '@/core/preferences/interface';
 import {
   applyTheme,
   chartThemeOf,
@@ -7,12 +8,17 @@ import {
   subscribeToScheme,
   systemPrefersDark,
 } from '@/ui/theme';
-import { useFinanceState } from './useFinance';
+import { useContainer } from './useFinance';
+
+export const usePreferences = (): UserPreferences => {
+  const { preferences } = useContainer();
+  return useSyncExternalStore(preferences.subscribe, preferences.getSnapshot);
+};
 
 export const useResolvedTheme = (): ResolvedTheme => {
   const systemDark = useSyncExternalStore(subscribeToScheme, systemPrefersDark);
-  const { dataset } = useFinanceState();
-  return resolveTheme(dataset?.settings.theme ?? 'system', systemDark);
+  const { theme } = usePreferences();
+  return resolveTheme(theme, systemDark);
 };
 
 export const useApplyTheme = (): void => {

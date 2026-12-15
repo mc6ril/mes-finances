@@ -15,6 +15,7 @@ container.session.start();
 bindUserData({
   session: container.session,
   store: container.store,
+  preferences: container.preferences,
   backend: container.backend,
   onError: (error) => container.sync.raise(error),
 });
