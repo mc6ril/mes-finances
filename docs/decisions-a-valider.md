@@ -3,6 +3,13 @@
 Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas encore comme règles générales.
 À relire dans une conversation dédiée : garder (passe dans [decisions.md](decisions.md)), reformuler ou jeter, puis retirer d'ici.
 
+## Disponible du mois (2026-12-15)
+
+- Tableau de bord perso : un seul chiffre, le disponible = revenus prévus − épargne prévue − provision des budgets annuels − dépenses fixes encore à payer (reste de leur budget) − déjà dépensé hors budgets annuels (non catégorisé compris). Le calcul est affiché ligne par ligne, puis un montant par jour jusqu'à la fin du mois. Remplace, pour le perso, les quatre cartes du 2026-12-01 ; solde et épargne restent en dessous ; le commun ne change pas.
+  Pourquoi : les quatre cartes avaient des bases différentes (190 € de dépenses d'un côté, 202 € de l'autre) et aucune ne collait au Budget ; il fallait recomposer la réponse soi-même.
+- Rythme : dépenses courantes (personnelles mensuelles et non catégorisées) cumulées, face à un rythme régulier de leur enveloppe (déjà dépensé + disponible) sur le mois. Mois en cours seulement.
+  Pourquoi : les dépenses fixes tombent d'un bloc (loyer le 5) et fausseraient le rythme.
+
 ## Clarté web et mobile (2026-12-14)
 
 - Tableau annuel du Bilan : les versements saisis sur un compte d'épargne s'ajoutent à la ligne du compte, fusionnée avec la catégorie d'épargne du même nom.
