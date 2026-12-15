@@ -1,50 +1,56 @@
-import { PiggyBank, Scale } from 'lucide-react';
+import { PiggyBank } from 'lucide-react';
+import type { MonthAvailable } from '@/core/budget/available';
 import type { MonthOverview, MonthReport } from '@/core/budget/overview';
 import type { MonthKey } from '@/core/shared/model';
 import Amount from '@/ui/components/atoms/Amount';
 import StatCard from '@/ui/components/molecules/cards/StatCard';
-import { BalanceCard, BudgetGapCard } from '@/ui/components/organisms/dashboard/MonthCards';
-import { resultLabel } from '@/ui/labels/dashboard/month';
+import PaceChart from '@/ui/components/organisms/charts/PaceChart';
+import AvailableCard from '@/ui/components/organisms/dashboard/AvailableCard';
+import { BalanceCard } from '@/ui/components/organisms/dashboard/MonthCards';
 
 type MonthStatsProps = {
+  available: MonthAvailable;
   report: MonthReport;
   overview: MonthOverview;
   month: MonthKey;
   hasSavingsAccounts: boolean;
 };
 
-/** Le mois d'un espace perso : résultat, budget, épargne nette, solde. */
-const MonthStats = ({ report, overview, month, hasSavingsAccounts }: MonthStatsProps) => (
-  <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
-    <StatCard
-      label={resultLabel(report.phase)}
-      icon={Scale}
-      value={<Amount cents={report.result} signed colored />}
-      hint={
-        <>
-          revenus <Amount cents={report.revenus} rounded /> · dépenses{' '}
-          <Amount cents={report.depenses} rounded />
-        </>
-      }
-      info="Revenus moins dépenses du mois, à la date d’achat comme le Budget. L’épargne n’est pas une dépense."
-    />
-    <BudgetGapCard {...report} />
-    {hasSavingsAccounts && (
-      <StatCard
-        label="Épargne nette"
-        icon={PiggyBank}
-        value={<Amount cents={report.netSaved} signed />}
-        hint="Versé vers tes comptes d’épargne, moins les retraits"
-        tone="positive"
-      />
-    )}
-    <BalanceCard
-      phase={report.phase}
-      month={month}
-      balance={overview.balance}
-      projectedBalance={overview.projectedBalance}
-    />
-  </div>
+/** Le mois d'un espace perso : ce qui reste à dépenser, le rythme, puis le solde et l'épargne. */
+const MonthStats = ({ available, report, overview, month, hasSavingsAccounts }: MonthStatsProps) => (
+  <>
+    <AvailableCard available={available} month={month} />
+    <div className="flex flex-wrap gap-4">
+      {available.hasPlan && available.pace && available.pace.envelope > 0 && (
+        <PaceChart pace={available.pace} month={month} />
+      )}
+      <div className="grid min-w-0 flex-[1_1_18rem] grid-cols-1 content-start gap-4">
+        <BalanceCard
+          phase={report.phase}
+          month={month}
+          balance={overview.balance}
+          projectedBalance={overview.projectedBalance}
+        />
+        {hasSavingsAccounts && (
+          <StatCard
+            label="Épargne du mois"
+            icon={PiggyBank}
+            value={<Amount cents={report.netSaved} />}
+            hint={
+              available.plannedSavings > 0 ? (
+                <>
+                  sur <Amount cents={available.plannedSavings} rounded /> prévus · versé moins retiré
+                </>
+              ) : (
+                'Versé vers tes comptes d’épargne, moins les retraits'
+              )
+            }
+            tone="positive"
+          />
+        )}
+      </div>
+    </div>
+  </>
 );
 
 export default MonthStats;
