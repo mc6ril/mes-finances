@@ -488,3 +488,15 @@ describe('migrateDataset v13 → v14', () => {
     ]);
   });
 });
+
+describe('migrateDataset v18 → v19', () => {
+  const current = createInitialDataset('2026-11-05', ids);
+
+  it('retire le thème des réglages de l’espace, devenu une préférence de chaque utilisateur', () => {
+    const v18 = { ...current, schemaVersion: 18, settings: { ...current.settings, theme: 'dark' } };
+    const migrated = migrateDataset(v18 as never);
+    expect(migrated.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(migrated.settings).not.toHaveProperty('theme');
+    expect(migrated.settings).toEqual(current.settings);
+  });
+});

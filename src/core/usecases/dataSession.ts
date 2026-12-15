@@ -5,6 +5,7 @@ import type { UserDataBackendInterface } from '../sync/interface';
 export type DataSessionPorts = {
   session: { getSnapshot(): AuthState; subscribe(listener: () => void): () => void };
   store: { start(): Promise<void>; stop(): void };
+  preferences: { start(): Promise<void>; stop(): void };
   backend: UserDataBackendInterface;
   onError: (error: AppError) => void;
 };
@@ -14,13 +15,20 @@ export type DataSessionPorts = {
  * en effaçant ce qui reste sur l'appareil. Les transitions s'enchaînent : les données d'un compte
  * sont fermées avant que celles d'un autre ne s'ouvrent. Renvoie de quoi se détacher de la session.
  */
-export const bindUserData = ({ session, store, backend, onError }: DataSessionPorts): (() => void) => {
+export const bindUserData = ({
+  session,
+  store,
+  preferences,
+  backend,
+  onError,
+}: DataSessionPorts): (() => void) => {
   let target: string | null = null;
   let connected: string | null = null;
   let closing: Promise<void> | null = null;
 
   const close = async (): Promise<void> => {
     store.stop();
+    preferences.stop();
     connected = null;
     const disconnected = await backend.disconnect();
     if (!disconnected.ok) {
@@ -45,6 +53,7 @@ export const bindUserData = ({ session, store, backend, onError }: DataSessionPo
       connected = target;
       backend.connect(target);
       void store.start();
+      void preferences.start();
     }
   };
 

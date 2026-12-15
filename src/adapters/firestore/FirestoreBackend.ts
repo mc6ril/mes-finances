@@ -5,12 +5,14 @@ import {
   type KeyValueStorage,
 } from '@/adapters/firestore/espaces/FirestoreWorkspaceRegistry';
 import { FirestoreSharing } from '@/adapters/firestore/partage/FirestoreSharing';
+import { FirestoreUserPreferences } from '@/adapters/firestore/preferences/FirestoreUserPreferences';
 import { FirestoreBackupHistory } from '@/adapters/firestore/sauvegarde/FirestoreBackupHistory';
 import { FirestoreFinanceRepository } from '@/adapters/firestore/store/FirestoreFinanceRepository';
 import { SyncMonitor } from '@/adapters/firestore/sync/SyncMonitor';
 import type { AccountDataInterface } from '@/core/auth/interface';
 import type { WorkspaceRegistryInterface } from '@/core/espaces/interface';
 import type { SharingGatewayInterface } from '@/core/partage/interface';
+import type { UserPreferencesPortInterface } from '@/core/preferences/interface';
 import type { BackupHistoryInterface } from '@/core/sauvegarde/interface';
 import { fail, ok, type Result } from '@/core/shared/errors';
 import type { Dataset } from '@/core/shared/model';
@@ -33,6 +35,7 @@ type Connection = {
   accountData: FirestoreAccountData;
   sharing: FirestoreSharing;
   backups: FirestoreBackupHistory;
+  preferences: FirestoreUserPreferences;
 };
 
 const disconnected = async <T>(): Promise<Result<T>> => fail('sync-failed');
@@ -71,6 +74,7 @@ export class FirestoreBackend implements UserDataBackendInterface {
       accountData: new FirestoreAccountData(db, userId),
       sharing: new FirestoreSharing(db, userId, this.sync),
       backups: new FirestoreBackupHistory(db, userId, this.sync),
+      preferences: new FirestoreUserPreferences(db, userId, this.sync),
     };
   }
 
@@ -125,6 +129,11 @@ export class FirestoreBackend implements UserDataBackendInterface {
   readonly backups: BackupHistoryInterface = {
     load: () => this.#connection?.backups.load() ?? disconnected(),
     save: (patch) => this.#connection?.backups.save(patch) ?? fail('sync-failed'),
+  };
+
+  readonly preferences: UserPreferencesPortInterface = {
+    load: () => this.#connection?.preferences.load() ?? disconnected(),
+    save: (patch) => this.#connection?.preferences.save(patch) ?? fail('sync-failed'),
   };
 
   /** Liste des espaces de l'utilisateur connecté. */

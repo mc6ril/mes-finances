@@ -358,6 +358,12 @@ const toVersion18 = (dataset: Dataset): Dataset => {
   };
 };
 
+/** v19 : le thème quitte les réglages de l'espace pour les préférences de chaque utilisateur (users/{uid}). */
+const toVersion19 = (dataset: Dataset): Dataset => {
+  const { kind, household, plaisirBudget, mainAccountId, importRules } = dataset.settings;
+  return { ...dataset, settings: { kind, household, plaisirBudget, mainAccountId, importRules } };
+};
+
 const toVersion6 = (dataset: Dataset): Dataset => ({ ...dataset, monthNotes: dataset.monthNotes ?? [] });
 
 const STEPS: { version: number; apply: (dataset: Dataset) => Dataset }[] = [
@@ -377,6 +383,7 @@ const STEPS: { version: number; apply: (dataset: Dataset) => Dataset }[] = [
   { version: 16, apply: toVersion16 },
   { version: 17, apply: toVersion17 },
   { version: 18, apply: toVersion18 },
+  { version: 19, apply: toVersion19 },
 ];
 
 const upToVersion2 = (dataset: LegacyDataset): Dataset => {

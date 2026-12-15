@@ -97,7 +97,6 @@ export const initialSettings: Settings = {
   kind: 'perso',
   household: null,
   plaisirBudget: 0,
-  theme: 'system',
   mainAccountId: MAIN_ACCOUNT_ID,
   importRules: [],
 };

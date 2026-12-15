@@ -419,7 +419,7 @@ describe('fin du partage', () => {
   });
 });
 
-describe('suivi des sauvegardes (users/{uid})', () => {
+describe('suivi des sauvegardes et préférences (users/{uid})', () => {
   const AT = '2026-11-14T10:00:00.000Z';
 
   it('chacun écrit et lit ses dates, rien d’autre', async () => {
@@ -431,6 +431,17 @@ describe('suivi des sauvegardes (users/{uid})', () => {
     await assertFails(setDoc(ref, { name: 'Jean D.' }, { merge: true }));
     await assertFails(setDoc(ref, { lastFullBackupAt: 42 }, { merge: true }));
     await assertSucceeds(deleteDoc(ref));
+  });
+
+  it('chacun choisit son thème parmi ceux prévus', async () => {
+    const ref = doc(verified(OWNER), `users/${OWNER}`);
+    await assertSucceeds(setDoc(ref, { theme: 'dark' }, { merge: true }));
+    await assertSucceeds(setDoc(ref, { lastFullBackupAt: AT }, { merge: true }));
+    await assertSucceeds(setDoc(ref, { theme: 'light' }, { merge: true }));
+    await assertSucceeds(setDoc(ref, { theme: 'system' }, { merge: true }));
+    await assertFails(setDoc(ref, { theme: 'violet' }, { merge: true }));
+    await assertFails(setDoc(ref, { theme: null }, { merge: true }));
+    await assertFails(setDoc(doc(verified(PARTNER), `users/${OWNER}`), { theme: 'dark' }, { merge: true }));
   });
 
   it('personne d’autre ne lit ni n’écrit le document d’un utilisateur', async () => {

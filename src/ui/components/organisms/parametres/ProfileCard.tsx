@@ -1,4 +1,4 @@
-import type { ThemePreference, WorkspaceKind } from '@/core/shared/model';
+import type { WorkspaceKind } from '@/core/shared/model';
 import { DEFAULT_HOUSEHOLD } from '@/core/shared/seed';
 import { useDataset, useFinanceUseCases } from '@/hooks/useFinance';
 import { useReport } from '@/hooks/useReport';
@@ -6,27 +6,6 @@ import Card from '@/ui/components/molecules/cards/Card';
 import PreferenceRow from '@/ui/components/molecules/form/PreferenceRow';
 import Segmented from '@/ui/components/molecules/Segmented';
 import HouseholdSettings from './HouseholdSettings';
-
-const ThemePicker = () => {
-  const { settings } = useDataset();
-  const finance = useFinanceUseCases();
-  const report = useReport();
-  return (
-    <PreferenceRow label="Thème">
-      <Segmented<ThemePreference>
-        fillOnMobile
-        value={settings.theme}
-        label="Thème"
-        onChange={(theme) => void report(finance.updateSettings({ theme }, null))}
-        options={[
-          { value: 'system', label: 'Système' },
-          { value: 'light', label: 'Clair' },
-          { value: 'dark', label: 'Sombre' },
-        ]}
-      />
-    </PreferenceRow>
-  );
-};
 
 const ProfileCard = () => {
   const dataset = useDataset();
@@ -58,7 +37,6 @@ const ProfileCard = () => {
         {settings.kind === 'commun' && settings.household && (
           <HouseholdSettings household={settings.household} />
         )}
-        <ThemePicker />
       </div>
     </Card>
   );
