@@ -10,3 +10,7 @@ private/
 firebase-debug.log
 firestore-debug.log
 .firebase/
+
+# Skills installés (versions dans skills-lock.json) et copies de travail de Claude
+.claude/skills/
+.claude/worktrees/
