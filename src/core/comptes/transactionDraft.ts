@@ -155,8 +155,7 @@ export type TransactionFormField = 'date' | 'label' | 'amount' | 'counterpartAcc
 export type TransactionFormErrors = Partial<Record<TransactionFormField, AppErrorCode>>;
 
 export type DraftResult =
-  | { ok: true; value: TransactionDraft }
-  | { ok: false; errors: TransactionFormErrors };
+  { ok: true; value: TransactionDraft } | { ok: false; errors: TransactionFormErrors };
 
 export type DraftContext = { members: HouseholdMember[]; accounts: Account[]; categories: Category[] };
 
