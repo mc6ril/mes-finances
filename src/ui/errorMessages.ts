@@ -44,7 +44,7 @@ const MESSAGES: Record<AppErrorCode, (error: AppError) => string> = {
   'invitation-used': () => 'Ce lien d’invitation a déjà servi ou n’est plus valable. Demande-en un nouveau.',
   'invitation-own-workspace': () => 'Ce lien invite dans un espace qui t’appartient déjà.',
   'workspace-schema-too-recent': () =>
-    'Cet espace a été modifié avec une version plus récente de l’application. Recharge la page pour la mettre à jour.',
+    'Cet espace a été modifié avec une version plus récente de l’application. Mets l’application à jour pour l’ouvrir.',
   'invalid-date': () => 'Date illisible',
   'invalid-amount': () => 'Montant illisible',
   'goal-incomplete': () =>

@@ -2,69 +2,118 @@
 export type AppUpdate = {
   isReady: () => boolean;
   onChange: (listener: () => void) => () => void;
-  apply: () => void;
+  /** Applique la version en attente, ou en cherche une, puis recharge la page dans tous les cas. */
+  apply: () => Promise<void>;
 };
 
-const noUpdate: AppUpdate = { isReady: () => false, onChange: () => () => {}, apply: () => {} };
+type EventSource = {
+  addEventListener(type: string, listener: () => void, options?: { once: boolean }): void;
+};
 
-/**
- * Enregistre le service worker (build seulement : en développement il garderait d'anciens
- * fichiers). Sans service worker, l'app fonctionne comme avant.
- */
-export const registerAppUpdate = (enabled: boolean): AppUpdate => {
-  if (!enabled || !('serviceWorker' in navigator)) {
-    return noUpdate;
+type UpdateWorker = EventSource & {
+  readonly state: ServiceWorkerState;
+  postMessage(message: string): void;
+};
+
+type UpdateRegistration = EventSource & {
+  readonly installing: UpdateWorker | null;
+  readonly waiting: UpdateWorker | null;
+  update(): Promise<unknown>;
+};
+
+type AppUpdateBrowser = {
+  /** `null` : pas de service worker (développement, navigateur sans prise en charge). */
+  serviceWorkers:
+    | (EventSource & {
+        readonly controller: object | null;
+        register(url: string): Promise<UpdateRegistration>;
+      })
+    | null;
+  page: EventSource & { readonly visibilityState: DocumentVisibilityState };
+  reload: () => void;
+};
+
+const installationEnd = (worker: UpdateWorker): Promise<void> =>
+  new Promise((resolve) => {
+    const check = () => {
+      if (worker.state !== 'installing') {
+        resolve();
+      }
+    };
+    worker.addEventListener('statechange', check);
+    check();
+  });
+
+const findUpdate = async (registration: UpdateRegistration): Promise<UpdateWorker | null> => {
+  if (registration.waiting) {
+    return registration.waiting;
+  }
+  await registration.update().catch(() => {});
+  const worker = registration.installing ?? registration.waiting;
+  if (!worker) {
+    return null;
+  }
+  await installationEnd(worker);
+  return worker.state === 'installed' ? worker : null;
+};
+
+/** Enregistre le service worker. Sans lui, l'app fonctionne comme avant. */
+export const registerAppUpdate = ({ serviceWorkers, page, reload }: AppUpdateBrowser): AppUpdate => {
+  if (!serviceWorkers) {
+    return { isReady: () => false, onChange: () => () => {}, apply: async () => reload() };
   }
   const listeners = new Set<() => void>();
-  let waiting: ServiceWorker | null = null;
-  const markReady = (worker: ServiceWorker) => {
+  let ready = false;
+  const markReady = () => {
     // Sans contrôleur, c'est la première installation, pas une mise à jour.
-    if (!navigator.serviceWorker.controller) {
+    if (!serviceWorkers.controller) {
       return;
     }
-    waiting = worker;
+    ready = true;
     for (const listener of listeners) {
       listener();
     }
   };
 
-  void navigator.serviceWorker
-    .register('/sw.js')
-    .then((registration) => {
-      if (registration.waiting) {
-        markReady(registration.waiting);
-      }
-      registration.addEventListener('updatefound', () => {
-        const installing = registration.installing;
-        installing?.addEventListener('statechange', () => {
-          if (installing.state === 'installed') {
-            markReady(installing);
-          }
-        });
-      });
-      // Une app installée reste ouverte longtemps : on revérifie à chaque retour dessus.
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          void registration.update().catch(() => {});
+  const registered = serviceWorkers.register('/sw.js').catch(() => null);
+  void registered.then((registration) => {
+    if (!registration) {
+      return;
+    }
+    if (registration.waiting) {
+      markReady();
+    }
+    registration.addEventListener('updatefound', () => {
+      const installing = registration.installing;
+      installing?.addEventListener('statechange', () => {
+        if (installing.state === 'installed') {
+          markReady();
         }
       });
-    })
-    .catch(() => {});
+    });
+    // Une app installée reste ouverte longtemps : on revérifie à chaque retour dessus.
+    page.addEventListener('visibilitychange', () => {
+      if (page.visibilityState === 'visible') {
+        void registration.update().catch(() => {});
+      }
+    });
+  });
 
   return {
-    isReady: () => waiting !== null,
+    isReady: () => ready,
     onChange: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    apply: () => {
-      if (!waiting) {
+    apply: async () => {
+      const registration = await registered;
+      const worker = registration && (await findUpdate(registration));
+      if (!worker) {
+        reload();
         return;
       }
-      navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), {
-        once: true,
-      });
-      waiting.postMessage('SKIP_WAITING');
+      serviceWorkers.addEventListener('controllerchange', reload, { once: true });
+      worker.postMessage('SKIP_WAITING');
     },
   };
 };

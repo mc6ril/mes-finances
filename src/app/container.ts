@@ -69,7 +69,12 @@ export const createContainer = (): Container => {
     newToken: randomToken,
     now: () => new Date(),
   });
-  const appUpdate = registerAppUpdate(import.meta.env.PROD);
+  const appUpdate = registerAppUpdate({
+    // Build seulement : en développement, le service worker garderait d'anciens fichiers.
+    serviceWorkers: import.meta.env.PROD && 'serviceWorker' in navigator ? navigator.serviceWorker : null,
+    page: document,
+    reload: () => window.location.reload(),
+  });
   return {
     store,
     preferences,

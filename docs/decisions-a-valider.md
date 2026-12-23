@@ -111,3 +111,5 @@ Décisions prises en conversation. Elles s'appliquent au chantier en cours, pas 
   Pourquoi : ouverture immédiate et hors ligne ; les données ont déjà leur propre cache Firestore.
 - Une nouvelle version s'installe en arrière-plan et s'applique quand l'utilisateur touche « Recharger ».
   Pourquoi : basculer seul mélangerait les fichiers de deux versions dans une page ouverte.
+- Espace écrit par une version plus récente (2026-12-23) : l'écran d'erreur propose « Mettre à jour », qui cherche la nouvelle version, l'installe et recharge.
+  Pourquoi : « Réessayer » relisait les données avec l'ancien code, et recharger la page resservait l'ancienne version gardée sur l'appareil.
