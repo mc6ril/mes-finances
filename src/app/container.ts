@@ -1,5 +1,6 @@
 import { createFirebaseAuthGateway } from '@/adapters/auth/firebaseAuth';
 import { type AppUpdate, registerAppUpdate } from '@/adapters/browser/appUpdate';
+import { type AppInstallInterface, createBrowserAppInstall } from '@/adapters/browser/BrowserAppInstall';
 import { WebCryptoBackupCipher } from '@/adapters/crypto/WebCryptoBackupCipher';
 import { BrowserFileSaver } from '@/adapters/files/BrowserFileSaver';
 import { BrowserTextFileReader } from '@/adapters/files/BrowserTextFileReader';
@@ -32,6 +33,7 @@ export type Container = {
   sync: SyncGatewayInterface;
   backend: UserDataBackendInterface;
   appUpdate: AppUpdate;
+  appInstall: AppInstallInterface;
 };
 
 const browserStorage = () => window.localStorage;
@@ -69,7 +71,12 @@ export const createContainer = (): Container => {
     newToken: randomToken,
     now: () => new Date(),
   });
-  const appUpdate = registerAppUpdate(import.meta.env.PROD);
+  const appUpdate = registerAppUpdate({
+    // Build seulement : en développement, le service worker garderait d'anciens fichiers.
+    serviceWorkers: import.meta.env.PROD && 'serviceWorker' in navigator ? navigator.serviceWorker : null,
+    page: document,
+    reload: () => window.location.reload(),
+  });
   return {
     store,
     preferences,
@@ -81,5 +88,6 @@ export const createContainer = (): Container => {
     sync: backend.sync,
     backend,
     appUpdate,
+    appInstall: createBrowserAppInstall(),
   };
 };

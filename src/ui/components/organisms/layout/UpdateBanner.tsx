@@ -15,7 +15,7 @@ const UpdateBanner = () => {
     >
       <RefreshCw className="h-3.5 w-3.5" aria-hidden />
       Une nouvelle version de l’app est disponible.
-      <TextButton onClick={apply}>Recharger</TextButton>
+      <TextButton onClick={() => void apply()}>Recharger</TextButton>
     </div>
   );
 };

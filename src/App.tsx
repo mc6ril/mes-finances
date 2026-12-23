@@ -3,6 +3,7 @@ import { type ReactNode, Suspense, useCallback, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes, useNavigate } from 'react-router';
 import type { Container } from '@/app/container';
 import type { AuthActionLink } from '@/core/auth/actionLink';
+import { useAppUpdate } from '@/hooks/useAppUpdate';
 import { useAuthState } from '@/hooks/useAuth';
 import { useFinanceState, useFinanceStore } from '@/hooks/useFinance';
 import { usePreloadPages } from '@/hooks/usePreloadPages';
@@ -56,9 +57,31 @@ const AuthRoutes = () => (
   </Routes>
 );
 
+const UpdateButton = () => {
+  const { apply } = useAppUpdate();
+  const [updating, setUpdating] = useState(false);
+  const update = () => {
+    setUpdating(true);
+    void apply();
+  };
+  return (
+    <Button variant="primary" loading={updating} onClick={update}>
+      Mettre à jour
+    </Button>
+  );
+};
+
+const RetryButton = () => {
+  const store = useFinanceStore();
+  return (
+    <Button variant="primary" onClick={() => void store.start()}>
+      Réessayer
+    </Button>
+  );
+};
+
 const Gate = () => {
   const state = useFinanceState();
-  const store = useFinanceStore();
   const navigate = useNavigate();
   usePendingInvitation(navigate);
   usePreloadPages(state.status !== 'loading' && state.status !== 'error' && Boolean(state.dataset));
@@ -67,11 +90,7 @@ const Gate = () => {
       <FullScreenError
         title="Impossible d’ouvrir tes données"
         message={state.error ? errorMessage(state.error) : ''}
-        action={
-          <Button variant="primary" onClick={() => void store.start()}>
-            Réessayer
-          </Button>
-        }
+        action={state.error?.code === 'workspace-schema-too-recent' ? <UpdateButton /> : <RetryButton />}
       />
     );
   }

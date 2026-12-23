@@ -1,7 +1,8 @@
-import { LogOut, Trash2 } from 'lucide-react';
+import { Download, LogOut, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { userLabel } from '@/core/auth/model';
 import type { ThemePreference } from '@/core/shared/model';
+import { useAppInstall } from '@/hooks/useAppInstall';
 import { useAuthUseCases, useCurrentUser } from '@/hooks/useAuth';
 import { useContainer } from '@/hooks/useFinance';
 import { useReport } from '@/hooks/useReport';
@@ -36,6 +37,31 @@ const ThemePicker = () => {
   );
 };
 
+const InstallRow = () => {
+  const { status, install } = useAppInstall();
+  if (status === 'available') {
+    return (
+      <SettingRow
+        label="Installer l’application"
+        hint="Ajoute Mes finances aux applications de cet appareil."
+      >
+        <Button icon={Download} onClick={() => void install()}>
+          Installer
+        </Button>
+      </SettingRow>
+    );
+  }
+  if (status === 'manual') {
+    return (
+      <SettingRow
+        label="Installer l’application"
+        hint="Sur iPhone et iPad : ouvre le menu Partager du navigateur, puis choisis « Sur l’écran d’accueil »."
+      />
+    );
+  }
+  return null;
+};
+
 const AccountCard = () => {
   const user = useCurrentUser();
   const auth = useAuthUseCases();
@@ -56,6 +82,7 @@ const AccountCard = () => {
           }
         />
         <ThemePicker />
+        <InstallRow />
         <SettingRow label="Déconnexion" hint="Tu devras te reconnecter pour accéder à tes comptes.">
           <Button icon={LogOut} onClick={() => void report(auth.signOut())}>
             Se déconnecter
