@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "firebase": "13.5.1",
-    "lucide-react": "1.94.0",
+    "lucide-react": "1.96.0",
     "papaparse": "5.7.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -29,20 +29,20 @@
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@firebase/rules-unit-testing": "6.0.0",
     "@tailwindcss/postcss": "4.3.5",
     "@types/papaparse": "5.5.3",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-react": "6.4.0",
     "fake-indexeddb": "6.2.9",
     "firebase-tools": "16.0.1",
     "idb": "8.0.4",
     "postcss": "8.5.35",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   },
   "overrides": {
